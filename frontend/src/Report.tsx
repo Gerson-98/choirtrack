@@ -59,7 +59,7 @@ export default function Report({ onLogout }: Props) {
     return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
   };
   const { blob, preparing } = usePreparedImage(buildImage, `${data?.weekStart}|${filterName}|${filterVoice}|${filtered.length}`, !loading && !!data && filtered.length > 0);
-  const shareText = `Reporte semanal del coro · ${weekLabel} · ${totalEligible} de ${filtered.length} suben`;
+  const shareText = `💬 Reporte semanal del coro · ${weekLabel} · ${totalEligible} de ${filtered.length} suben`;
 
   return (
     <>

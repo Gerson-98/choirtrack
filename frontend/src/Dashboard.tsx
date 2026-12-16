@@ -152,7 +152,7 @@ export default function Dashboard({ onLogout }: Props) {
   };
   const yesCount = eligibility.filter(e => e.isEligible).length;
   const { blob, preparing } = usePreparedImage(buildImage, `${weekStart.getTime()}|${eligibility.length}|${yesCount}`, tab === 'elegibles' && eligibility.length > 0);
-  const shareText = `Semana ${weekLabel} · ✅ ${yesCount} suben · ❌ ${eligibility.length - yesCount} no suben`;
+  const shareText = `💬 Semana ${weekLabel} · ✅ ${yesCount} suben · ❌ ${eligibility.length - yesCount} no suben`;
 
   const header = (
     <Header
