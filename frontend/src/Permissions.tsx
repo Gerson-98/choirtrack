@@ -114,7 +114,7 @@ export default function Permissions({ onLogout }: Props) {
           canNext={!isCurrentOrFuture} />
       </Header>
 
-      <div className={`page${director ? ' with-nav' : ''}`}>
+      <div className={`page narrow${director ? ' with-nav' : ''}`}>
         {!showForm ? (
           <button className="btn btn-primary btn-block" onClick={() => { setShowForm(true); setFormError(null); }}>
             <Plus size={20} />Dar permiso

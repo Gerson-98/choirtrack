@@ -45,6 +45,7 @@
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --app-w: 480px;
+  --rail: 0px;
 
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   font-size: 16px;
@@ -58,7 +59,7 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 body { min-height: 100dvh; background: var(--ground); }
-#root { max-width: var(--app-w); margin: 0 auto; min-height: 100dvh; background: var(--ground); position: relative; }
+#root { max-width: var(--app-w); margin: 0 auto; min-height: 100dvh; background: var(--ground); position: relative; padding-left: var(--rail); }
 @media (min-width: 520px) {
   body { background: #e6e8f1; }
   #root { box-shadow: 0 0 0 1px var(--line); }
@@ -166,7 +167,9 @@ button:disabled { cursor: not-allowed; }
 .btn-block { width: 100%; }
 .btn .count-chip { background: rgba(255, 255, 255, 0.16); border-radius: 999px; padding: 2px 10px; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
 .row { display: flex; gap: 10px; }
-.row > .grow { flex: 1; }
+.row > .grow { flex: 1; min-width: 0; }
+.row.wrap { flex-wrap: wrap; }
+.row.wrap > .grow { flex: 1 1 170px; }
 
 /* Barra de acción fija */
 .bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: var(--app-w); padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: rgba(244, 245, 249, 0.94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 1px solid var(--line); z-index: 40; display: flex; gap: 10px; }
@@ -383,3 +386,69 @@ button:disabled { cursor: not-allowed; }
 .pres-voice ul { list-style: none; }
 .pres-voice li { font-size: clamp(1.15rem, 1.9vw, 1.6rem); font-weight: 600; padding: 6px 0; border-bottom: 1px solid var(--line); }
 .pres-col.miss li { color: var(--muted); font-weight: 400; }
+
+
+/* ── Compartir por WhatsApp ────────────────────────────── */
+.btn-wa { background: #0e7a6e; color: #fff; box-shadow: var(--shadow-1); }
+.btn-wa:hover:not(:disabled) { background: #0b655b; }
+
+/* ── Estructura que se adapta ──────────────────────────── */
+.stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.split { display: flex; flex-direction: column; gap: 16px; }
+.split.top { align-items: stretch; }
+.voices { display: flex; flex-direction: column; gap: 16px; }
+.panel:has(.rep) { overflow: hidden; }
+
+/* Tablet: la app respira y las listas pasan a 2 columnas */
+@media (min-width: 768px) {
+  :root { --app-w: 840px; }
+  body { background: #e6e8f1; }
+  #root { box-shadow: 0 0 0 1px var(--line); }
+  .hdr-in { padding: 14px 20px; min-height: 72px; }
+  .hdr-in.has-back { padding-left: 8px; }
+  .hdr-extra { padding: 0 20px 14px; }
+  .hdr-title { font-size: 1.35rem; }
+  .page { padding: 24px 24px 40px; gap: 20px; }
+  .page.with-bar { padding-bottom: 120px; }
+  .page.with-nav { padding-bottom: 104px; }
+  .page.with-bar.with-nav { padding-bottom: 184px; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+  .split > :only-child { grid-column: 1 / -1; }
+  .voices { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 24px; align-items: start; }
+  .stats { gap: 14px; }
+  .page.narrow, .login form { max-width: 720px; width: 100%; margin-inline: auto; }
+  .login form { max-width: 440px; }
+  .login-top { padding-inline: max(24px, calc((100% - 440px) / 2)); }
+  .hdr-extra .seg { max-width: 460px; margin-inline: auto; }
+  .pres-top { padding: 28px 40px; }
+}
+
+/* Escritorio: barra lateral en lugar de menú inferior */
+@media (min-width: 1100px) {
+  :root { --app-w: 1240px; }
+  :root:has(.bnav) { --rail: 96px; }
+  #root { margin-block: 0; }
+  .bnav {
+    left: max(0px, calc(50% - var(--app-w) / 2)); transform: none; top: 0; bottom: 0; width: var(--rail); max-width: none;
+    flex-direction: column; justify-content: flex-start; gap: 4px; padding: 16px 0; border-top: 0; border-right: 1px solid var(--line);
+  }
+  .bnav a, .bnav button { flex: 0 0 auto; height: 72px; font-size: 0.75rem; }
+  .bnav [aria-current='page']::before { top: 14px; bottom: 14px; left: 0; right: auto; width: 3px; height: auto; border-radius: 0 3px 3px 0; }
+  .bar { left: calc(50% + var(--rail) / 2); max-width: calc(var(--app-w) - var(--rail)); }
+  .with-nav-bar { bottom: 0; }
+  .toast { left: calc(50% + var(--rail) / 2); bottom: 32px; }
+  .page.with-nav, .page.with-bar.with-nav { padding-bottom: 40px; }
+  .page.with-bar, .page.with-bar.with-nav { padding-bottom: 120px; }
+  .page { padding: 28px 32px 48px; }
+  .voices { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+  .split.top { grid-template-columns: 1fr 1fr; }
+  .stats { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+  .names { padding-inline: 18px; }
+}
+
+/* Tablet vertical angosta o celular pequeño: nada se corta */
+@media (max-width: 359px) {
+  .page { padding-inline: 12px; }
+  .hdr-count b { font-size: 2rem; }
+  .btn { padding: 0 12px; }
+}

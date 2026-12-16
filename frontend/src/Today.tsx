@@ -365,6 +365,7 @@ export default function Today({ role, onLogout, onBack }: Props) {
           <div className="saved-by"><CircleCheck size={18} />Registrada por <b>{lastSavedBy}</b> a las {toGuatemalaTime(sessionUpdatedAt)}</div>
         )}
 
+        <div className="voices">
         {VOICE_ORDER.map(v => {
           const list = byVoice[v];
           if (!list.length) return null;
@@ -397,6 +398,7 @@ export default function Today({ role, onLogout, onBack }: Props) {
             </section>
           );
         })}
+        </div>
       </div>
 
       {savedFlash && <Toast kind="ok"><CircleCheck size={18} />Cambios guardados</Toast>}
