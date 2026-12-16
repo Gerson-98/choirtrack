@@ -84,7 +84,7 @@ export default function Users({ onLogout }: Props) {
   return (
     <>
       <Header title="Usuarios" subtitle="Cuentas que pueden entrar a la app" actions={<LogoutButton onLogout={onLogout} />} />
-      <div className="page with-nav">
+      <div className="page narrow with-nav">
         {notice && <div className="alert ok" role="status">{notice}</div>}
 
         {!showNew ? (

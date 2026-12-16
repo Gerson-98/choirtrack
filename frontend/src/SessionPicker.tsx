@@ -41,7 +41,7 @@ export default function SessionPicker({ onLogout }: Props) {
   return (
     <>
       <Header title="Oraciones" subtitle={fechaHoy} actions={<LogoutButton onLogout={onLogout} />} />
-      <div className="page">
+      <div className="page narrow">
         <h2 className="h2">¿Qué oración vas a registrar?</h2>
         <div className="list">
           {PRAYERS.map(({ type, hint }) => {

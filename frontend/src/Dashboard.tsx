@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
 import { format, startOfWeek, endOfWeek, parseISO, addWeeks } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { RefreshCw, Download, MonitorPlay, ChevronRight, TriangleAlert, History } from 'lucide-react';
+import { RefreshCw, MonitorPlay, ChevronRight, TriangleAlert, History } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import api from './api';
 import { toLocalDateString, toGuatemalaTime } from './utils';
+import { WhatsAppButton, usePreparedImage } from './share';
 import {
   Header, LogoutButton, Loading, WeekNav, Thread, DirectorNav, Empty,
   EligibilitySummary, EligibilityList, RequirementsNote,
@@ -47,7 +48,6 @@ export default function Dashboard({ onLogout }: Props) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [exporting, setExporting] = useState(false);
   const [weekOffset, setWeekOffset] = useState(0);
   const navigate = useNavigate();
 
@@ -98,9 +98,8 @@ export default function Dashboard({ onLogout }: Props) {
   if (cnt('rehearsal') === 0 && REHEARSAL_DAYS.includes(dow) && hour >= 21) pendingToday.push('Ensayo');
 
   // ── Exportar elegibilidad como PNG (para compartir) ───────
-  const handleExport = async () => {
-    setExporting(true);
-    try {
+  const buildImage = async (): Promise<Blob | null> => {
+    {
       const byVoice = groupByVoice(eligibility, i => i.member.voice);
       const W = 800, rowH = 46, voiceH = 44, headH = 150, footH = 40, scale = 2;
       const voices = VOICE_ORDER.filter(v => byVoice[v].length);
@@ -148,20 +147,12 @@ export default function Dashboard({ onLogout }: Props) {
           y += rowH;
         }
       }
-      canvas.toBlob(blob => {
-        if (blob) {
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url; a.download = `coro-elegibles-${format(weekStart, 'yyyy-MM-dd')}.png`; a.click();
-          URL.revokeObjectURL(url);
-        }
-        setExporting(false);
-      }, 'image/png');
-    } catch (e) {
-      console.error(e);
-      setExporting(false);
+      return new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'));
     }
   };
+  const yesCount = eligibility.filter(e => e.isEligible).length;
+  const { blob, preparing } = usePreparedImage(buildImage, `${weekStart.getTime()}|${eligibility.length}|${yesCount}`, tab === 'elegibles' && eligibility.length > 0);
+  const shareText = `Quién sube el domingo · semana ${weekLabel} · ${yesCount} de ${eligibility.length} suben`;
 
   const header = (
     <Header
@@ -203,8 +194,9 @@ export default function Dashboard({ onLogout }: Props) {
               <div className="alert warn"><TriangleAlert size={18} />Sin registrar hoy: {pendingToday.join(', ')}</div>
             )}
 
+            <div className="split">
             {weekOffset === 0 && (
-              <>
+              <div className="stack">
                 <div className="section-title"><h2 className="h2">Hoy</h2><span>Toca para pasar lista</span></div>
                 <div className="list">
                   {SESSION_ORDER.map(type => {
@@ -227,11 +219,11 @@ export default function Dashboard({ onLogout }: Props) {
                     );
                   })}
                 </div>
-              </>
+              </div>
             )}
 
             {weekData && (
-              <>
+              <div className="stack">
                 <div className="section-title"><h2 className="h2">La semana</h2><span>Presentes por sesión</span></div>
                 <section className="panel" style={{ padding: '10px 8px 14px' }}>
                   <table className="loom">
@@ -263,8 +255,9 @@ export default function Dashboard({ onLogout }: Props) {
                     <span><i style={{ background: 'repeating-linear-gradient(135deg, var(--surface-2) 0 3px, transparent 3px 6px)' }} />No hay ensayo</span>
                   </div>
                 </section>
-              </>
+              </div>
             )}
+            </div>
 
             <div className="section-title"><h2 className="h2">Quién registró</h2><span>{saved.length} sesiones</span></div>
             {saved.length === 0 ? (
@@ -294,10 +287,8 @@ export default function Dashboard({ onLogout }: Props) {
         {tab === 'elegibles' && (
           <>
             <EligibilitySummary data={eligibility} />
-            <div className="row">
-              <button className="btn btn-secondary grow" onClick={handleExport} disabled={exporting || !eligibility.length}>
-                <Download size={18} />{exporting ? 'Exportando…' : 'Imagen PNG'}
-              </button>
+            <div className="row wrap">
+              <WhatsAppButton className="grow" blob={blob} preparing={preparing} filename={`coro-elegibles-${format(weekStart, 'yyyy-MM-dd')}.png`} text={shareText} />
               <button className="btn btn-secondary grow" onClick={() => navigate('/presentacion')}>
                 <MonitorPlay size={18} />Presentar
               </button>

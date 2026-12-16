@@ -1,11 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
 import { format, startOfWeek, endOfWeek, addWeeks, subWeeks } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { Camera, Search, TriangleAlert, Hand } from 'lucide-react';
+import { Search, TriangleAlert, Hand } from 'lucide-react';
 import html2canvas from 'html2canvas';
 import api from './api';
 import { toLocalDateString } from './utils';
 import { Header, LogoutButton, WeekNav, DirectorNav, Weave, Empty } from './ui';
+import { WhatsAppButton, usePreparedImage } from './share';
 import { VOICE_ORDER, VOICE_LABELS, groupByVoice, evaluate } from './constants';
 import type { EligibilityItem } from './constants';
 
@@ -27,7 +28,6 @@ export default function Report({ onLogout }: Props) {
   const [weekRef, setWeekRef] = useState<Date>(new Date());
   const [data, setData] = useState<ReportData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [exporting, setExporting] = useState(false);
   const [filterName, setFilterName] = useState('');
   const [filterVoice, setFilterVoice] = useState('');
 
@@ -53,21 +53,13 @@ export default function Report({ onLogout }: Props) {
   const totalEligible = filtered.filter(m => m.isEligible).length;
   const sc = data?.sessionCounts ?? { am_prayer: 0, pm_prayer: 0, morning_prayer: 0, rehearsal: 0 };
 
-  const handleExport = async () => {
-    if (!tableRef.current || !data) return;
-    setExporting(true);
-    try {
-      const canvas = await html2canvas(tableRef.current, { backgroundColor: '#ffffff', scale: 2.5, useCORS: true, logging: false });
-      const a = document.createElement('a');
-      a.href = canvas.toDataURL('image/png');
-      a.download = `coro-reporte-${data.weekStart}.png`;
-      a.click();
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setExporting(false);
-    }
+  const buildImage = async (): Promise<Blob | null> => {
+    if (!tableRef.current) return null;
+    const canvas = await html2canvas(tableRef.current, { backgroundColor: '#ffffff', scale: 2.5, useCORS: true, logging: false });
+    return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
   };
+  const { blob, preparing } = usePreparedImage(buildImage, `${data?.weekStart}|${filterName}|${filterVoice}|${filtered.length}`, !loading && !!data && filtered.length > 0);
+  const shareText = `Reporte semanal del coro · ${weekLabel} · ${totalEligible} de ${filtered.length} suben`;
 
   return (
     <>
@@ -77,7 +69,7 @@ export default function Report({ onLogout }: Props) {
           onNext={() => { if (!isCurrentWeek) setWeekRef(w => addWeeks(w, 1)); }} canNext={!isCurrentWeek} />
       </Header>
 
-      <div className="page with-nav">
+      <div className="page narrow with-nav">
         <div className="search">
           <Search size={18} />
           <input className="input" type="search" placeholder="Buscar por nombre" value={filterName} onChange={e => setFilterName(e.target.value)} aria-label="Buscar por nombre" />
@@ -89,9 +81,7 @@ export default function Report({ onLogout }: Props) {
           ))}
         </div>
 
-        <button className="btn btn-secondary btn-block" onClick={handleExport} disabled={exporting || loading || !data}>
-          <Camera size={18} />{exporting ? 'Exportando…' : 'Guardar como imagen'}
-        </button>
+        <WhatsAppButton className="btn-block" blob={blob} preparing={preparing} filename={`coro-reporte-${data?.weekStart ?? 'semana'}.png`} text={shareText} />
 
         {loading ? (
           <div className="skel" style={{ height: 420 }} />

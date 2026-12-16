@@ -233,9 +233,9 @@ export function EligibilityList({ data }: { data: EligibilityItem[] }) {
   const no = data.filter(d => !d.isEligible)
     .sort((a, b) => Number(evaluate(b).oneAway) - Number(evaluate(a).oneAway));
   return (
-    <>
+    <div className="split top">
       <EligGroup title="Suben" tone="ok" items={yes} open={openYes} onToggle={() => setOpenYes(o => !o)} empty="Nadie cumple todos los requisitos todavía." />
       <EligGroup title="Faltan requisitos" tone="miss" items={no} open={openNo} onToggle={() => setOpenNo(o => !o)} empty="¡Todos cumplen los requisitos!" />
-    </>
+    </div>
   );
 }
