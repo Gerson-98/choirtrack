@@ -2,154 +2,61 @@ import { useState, useEffect } from 'react';
 import { format, startOfWeek } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { useNavigate } from 'react-router-dom';
+import { ChevronLeft, Check } from 'lucide-react';
 import api from './api';
+import { toLocalDateString } from './utils';
+import { Weave } from './ui';
+import { VOICE_ORDER, VOICE_LABELS, groupByVoice } from './constants';
+import type { EligibilityItem, Voice } from './constants';
 
-interface EligibilityItem {
-    member: { id: number; name: string; voice: string };
-    isEligible: boolean;
+function Column({ title, groups, tone, count }: { title: string; groups: Record<Voice, EligibilityItem[]>; tone: 'ok' | 'miss'; count: number }) {
+  return (
+    <section className={`pres-col ${tone}`}>
+      <h2>{tone === 'ok' && <Check size={30} strokeWidth={3} />}{title}<span>{count}</span></h2>
+      {VOICE_ORDER.map(v => groups[v].length > 0 && (
+        <div key={v} className={`pres-voice v-${v}`}>
+          <h3><span className="vdot" />{VOICE_LABELS[v]}</h3>
+          <ul>{groups[v].map(i => <li key={i.member.id}>{i.member.name}</li>)}</ul>
+        </div>
+      ))}
+    </section>
+  );
 }
 
-const VOICE_ORDER = ['soprano', 'segunda', 'tenor', 'bajo'];
-const VOICE_LABELS: Record<string, string> = {
-    soprano: 'Sopranos', segunda: 'Segundas', tenor: 'Tenores', bajo: 'Bajos',
-};
-const VOICE_COLORS: Record<string, string> = {
-    soprano: '#c4429a', segunda: '#2d7dd2', tenor: '#0d9e6e', bajo: '#b45309',
-};
-
 export default function Presentacion() {
-    const [data, setData] = useState<EligibilityItem[]>([]);
-    const [loading, setLoading] = useState(true);
-    const navigate = useNavigate();
+  const [data, setData] = useState<EligibilityItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
 
-    const today = new Date();
-    const sunday = startOfWeek(today, { weekStartsOn: 0 });
-    const sundayLabel = format(sunday, "d 'de' MMMM, yyyy", { locale: es });
+  const sunday = startOfWeek(new Date(), { weekStartsOn: 0 });
+  const sundayLabel = format(sunday, "EEEE d 'de' MMMM", { locale: es });
 
-    useEffect(() => {
-        api.get(`/eligibility/${today.toISOString()}`)
-            .then(res => { setData(res.data); setLoading(false); })
-            .catch(() => setLoading(false));
-    }, []);
+  useEffect(() => {
+    api.get(`/eligibility/${toLocalDateString(new Date())}`)
+      .then(res => setData(res.data))
+      .finally(() => setLoading(false));
+  }, []);
 
-    const byVoiceEl: Record<string, EligibilityItem[]> = {};
-    const byVoiceNo: Record<string, EligibilityItem[]> = {};
-    for (const v of VOICE_ORDER) { byVoiceEl[v] = []; byVoiceNo[v] = []; }
-    for (const item of data) {
-        const v = item.member.voice in byVoiceEl ? item.member.voice : 'soprano';
-        if (item.isEligible) byVoiceEl[v].push(item);
-        else byVoiceNo[v].push(item);
-    }
+  const yes = groupByVoice(data.filter(d => d.isEligible), d => d.member.voice);
+  const no = groupByVoice(data.filter(d => !d.isEligible), d => d.member.voice);
+  const nYes = data.filter(d => d.isEligible).length;
 
-    return (
-        <div style={{
-            position: 'fixed', inset: 0, width: '100vw', height: '100vh',
-            background: '#F7F5F2', overflowY: 'auto',
-            fontFamily: 'Inter, sans-serif',
-            zIndex: 100,
-        }}>
-            {/* Salir */}
-            <button
-                onClick={() => navigate(-1)}
-                style={{
-                    position: 'fixed', top: '16px', left: '16px',
-                    background: 'rgba(0,0,0,0.07)', border: 'none', borderRadius: '8px',
-                    padding: '8px 16px', cursor: 'pointer', fontSize: '0.88rem',
-                    color: '#555', zIndex: 110,
-                }}
-            >
-                ← Salir
-            </button>
-
-            {/* Título */}
-            <div style={{ textAlign: 'center', padding: '48px 24px 28px' }}>
-                <div style={{ fontSize: '0.95rem', color: '#888', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-                    Escuela Dominical
-                </div>
-                <div style={{ fontSize: '1.7rem', fontWeight: 700, color: '#1A1A2E', textTransform: 'capitalize' }}>
-                    {sundayLabel}
-                </div>
-            </div>
-
-            {loading ? (
-                <p style={{ textAlign: 'center', color: '#888' }}>Cargando…</p>
-            ) : (
-                <div style={{
-                    display: 'grid', gridTemplateColumns: '1fr 1fr',
-                    maxWidth: '1100px', margin: '0 auto', padding: '0 32px 64px',
-                    gap: '0',
-                }}>
-                    {/* SUBEN */}
-                    <div style={{ paddingRight: '32px', borderRight: '2px solid #E5E7EB' }}>
-                        <div style={{
-                            fontSize: '1.05rem', fontWeight: 700, color: '#10B981',
-                            marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px',
-                        }}>
-                            ✅ SUBEN
-                        </div>
-                        {VOICE_ORDER.map(voice => {
-                            const list = byVoiceEl[voice];
-                            if (!list.length) return null;
-                            return (
-                                <div key={voice} style={{ marginBottom: '20px' }}>
-                                    <div style={{
-                                        fontSize: '0.72rem', fontWeight: 700,
-                                        color: VOICE_COLORS[voice],
-                                        textTransform: 'uppercase', letterSpacing: '0.07em',
-                                        marginBottom: '8px',
-                                    }}>
-                                        {VOICE_LABELS[voice]}
-                                    </div>
-                                    {list.map(item => (
-                                        <div key={item.member.id} style={{
-                                            fontSize: '1.4rem', fontWeight: 500, color: '#1A1A2E',
-                                            padding: '7px 0',
-                                            borderBottom: '1px solid #EEE',
-                                        }}>
-                                            {item.member.name}
-                                        </div>
-                                    ))}
-                                </div>
-                            );
-                        })}
-                    </div>
-
-                    {/* NO SUBEN */}
-                    <div style={{ paddingLeft: '32px' }}>
-                        <div style={{
-                            fontSize: '1.05rem', fontWeight: 700, color: '#EF4444',
-                            marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px',
-                        }}>
-                            ❌ NO SUBEN
-                        </div>
-                        {VOICE_ORDER.map(voice => {
-                            const list = byVoiceNo[voice];
-                            if (!list.length) return null;
-                            return (
-                                <div key={voice} style={{ marginBottom: '20px' }}>
-                                    <div style={{
-                                        fontSize: '0.72rem', fontWeight: 700,
-                                        color: VOICE_COLORS[voice],
-                                        textTransform: 'uppercase', letterSpacing: '0.07em',
-                                        marginBottom: '8px',
-                                    }}>
-                                        {VOICE_LABELS[voice]}
-                                    </div>
-                                    {list.map(item => (
-                                        <div key={item.member.id} style={{
-                                            fontSize: '1.4rem', fontWeight: 400, color: '#9CA3AF',
-                                            padding: '7px 0',
-                                            borderBottom: '1px solid #EEE',
-                                        }}>
-                                            {item.member.name}
-                                        </div>
-                                    ))}
-                                </div>
-                            );
-                        })}
-                    </div>
-                </div>
-            )}
+  return (
+    <div className="pres">
+      <header className="pres-top">
+        <button className="icon-btn" onClick={() => navigate(-1)} aria-label="Salir de la presentación"><ChevronLeft size={28} /></button>
+        <div>
+          <h1>Escuela Dominical</h1>
+          <p>{sundayLabel}</p>
         </div>
-    );
+      </header>
+      <Weave />
+      {loading
+        ? <p className="pres-loading">Cargando…</p>
+        : <div className="pres-grid">
+          <Column title="Suben" groups={yes} tone="ok" count={nYes} />
+          <Column title="No suben" groups={no} tone="miss" count={data.length - nYes} />
+        </div>}
+    </div>
+  );
 }

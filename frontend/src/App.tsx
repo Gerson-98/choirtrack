@@ -1,5 +1,5 @@
 import { BrowserRouter as Router, Routes, Route, Navigate, useParams, useNavigate } from 'react-router-dom';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Login from './Login';
 import Today from './Today';
 import SessionPicker from './SessionPicker';
@@ -21,23 +21,17 @@ function TodayWrapper({ onLogout, userRole }: { onLogout: () => void; userRole: 
 }
 
 function App() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [role, setRole] = useState('');
-
-  useEffect(() => {
+  // Leer la sesión guardada en el primer render, para que recargar una
+  // pantalla interna no redirija al login ni al inicio.
+  const [role, setRole] = useState(() => {
     const token = localStorage.getItem('token');
-    const savedRole = localStorage.getItem('role');
-    if (token) {
-      if (savedRole && VALID_ROLES.includes(savedRole)) {
-        setIsAuthenticated(true);
-        setRole(savedRole);
-      } else {
-        // Token existente pero role inválido — limpiar todo
-        localStorage.removeItem('token');
-        localStorage.removeItem('role');
-      }
-    }
-  }, []);
+    const saved = localStorage.getItem('role') ?? '';
+    if (token && VALID_ROLES.includes(saved)) return saved;
+    localStorage.removeItem('token');
+    localStorage.removeItem('role');
+    return '';
+  });
+  const [isAuthenticated, setIsAuthenticated] = useState(() => role !== '');
 
   const handleLogin = (token: string, userRole: string) => {
     localStorage.setItem('token', token);
