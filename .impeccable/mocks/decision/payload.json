@@ -1,0 +1,109 @@
+{
+  "title": "Elige el mundo visual de ChoirTrack",
+  "question": "La tirada asignó «Tejido». Quédate con él, toma una alternativa o vuelve a tirar.",
+  "options": [
+    {
+      "id": "assigned", "kind": "assigned", "label": "Tejido", "kicker": "THE ROLL",
+      "lineage": "Tejidos típicos guatemaltecos: jaspe y telar de cintura",
+      "thesis": "La asistencia se teje: cada sesión es un hilo, cada voz un color, la semana se lee como una tela.",
+      "palette": ["#1F2A56", "#F4F5F9", "#B8336A", "#12808A", "#D99A0B", "#5B4BB7"],
+      "materials": ["hilo de algodón", "jaspe índigo", "bandas tejidas"],
+      "viewport": "Barra índigo con sesión y fecha; lista por voces con una banda tejida de progreso por voz; botón Guardar fijo abajo.",
+      "risk": "Si el textil se vuelve adorno (motivos sagrados, texturas) se convierte en disfraz; solo color y la banda tejida.",
+      "raised": [
+        {"from": "challenger-doujin", "raise": "La lista es una cuadrícula de celdas completas: marcar rellena toda la fila, no un iconito."},
+        {"from": "challenger-atlas", "raise": "Las cifras clave siguen una escala fija de tamaños: el tamaño dice la jerarquía."},
+        {"from": "challenger-ikeda", "raise": "Cifras tabulares alineadas en todas las tablas y conteos."},
+        {"from": "challenger-rail", "raise": "Un solo vocabulario de estados (registrado, pendiente, no aplica) en todas las pantallas."},
+        {"from": "challenger-emigre", "raise": "La misma forma de hilo se repite a varias escalas: banda de voz, celda semanal, pastilla de requisito."}
+      ],
+      "html": ".impeccable/mocks/decision/assigned.html", "htmlFrame": "390x844"
+    },
+    {
+      "id": "model-pick", "kind": "pick", "label": "Himnario", "kicker": "IMPECCABLE’S PICK",
+      "lineage": "Himnarios de iglesia: número grande, voces S·C·T·B, rúbrica roja",
+      "thesis": "Cada sesión como una página del himnario: número grande, voces en orden, una sola tinta roja para lo que importa.",
+      "palette": ["#1B1B1F", "#FBFAF7", "#B3261E", "#8A7A55"],
+      "materials": ["papel biblia", "tinta negra", "rúbrica roja"],
+      "viewport": "Cabecera con el número de presentes en grande como número de himno; voces como estrofas; Guardar abajo.",
+      "risk": "Es la dirección más familiar: papel claro, serif y rojo es donde aterrizan muchas apps; puede sentirse de libro.",
+      "html": ".impeccable/mocks/decision/model-pick.html", "htmlFrame": "390x844"
+    },
+    {
+      "id": "challenger-airport", "kind": "challenger", "catalogId": "wayfinding-cartography-signage-terminal-yellow-wayfinding",
+      "label": "Señalética de aeropuerto", "verdict": "competitive",
+      "lineage": "Letreros amarillos de terminal aérea",
+      "thesis": "Cada pantalla es un letrero: una sola decisión siguiente, números monumentales.",
+      "palette": ["#FFD100", "#111111", "#FFFFFF", "#2B2B2B"],
+      "materials": ["paneles amarillos", "pictogramas blancos sobre negro"],
+      "viewport": "Banda amarilla fija con la sesión y el conteo gigante; lista debajo; Guardar como letrero negro.",
+      "case": "Gana en claridad (una decisión, números enormes) pero el coro no se reconoce en un aeropuerto.",
+      "risk": "Amarillo total cansa a las 5am y se siente ajeno a la iglesia.",
+      "hero": "https://impeccable.style/worlds/cards/wayfinding-cartography-signage-terminal-yellow-wayfinding-hero.webp",
+      "html": ".impeccable/mocks/decision/challenger-airport.html", "htmlFrame": "390x844"
+    },
+    {
+      "id": "challenger-doujin", "kind": "challenger", "catalogId": "pop-culture-shelf-doujin-event-catalog",
+      "label": "Catálogo de convención", "verdict": "declined",
+      "lineage": "Catálogos impresos en papel periódico", "thesis": "Miles de celdas numeradas, marcadas a mano.",
+      "palette": ["#1A1A1A", "#E9E6DF", "#E2483D"], "materials": ["papel periódico", "bolígrafo"],
+      "viewport": "Cuadrícula de celdas con código.", "risk": "Ajeno al coro; denso de más.",
+      "case": "No se reconoce el coro y la densidad estorba al pasar lista.",
+      "kept": "Celdas completas con estado marcado.",
+      "hero": "https://impeccable.style/worlds/cards/pop-culture-shelf-doujin-event-catalog-hero.webp"
+    },
+    {
+      "id": "challenger-atlas", "kind": "challenger", "catalogId": "notation-diagram-systems-star-atlas",
+      "label": "Atlas estelar", "verdict": "declined",
+      "lineage": "Cartas celestes", "thesis": "Jerarquía por tamaño de punto.",
+      "palette": ["#0E1A3A", "#F2F2EE", "#D9573B"], "materials": ["carta náutica", "linterna roja"],
+      "viewport": "Puntos sobre fondo marino.", "risk": "Poético pero lento de leer.",
+      "case": "Bonito de madrugada, pero no comunica asistencia de un vistazo.",
+      "kept": "Escala fija de tamaños para jerarquía.",
+      "hero": "https://impeccable.style/worlds/cards/notation-diagram-systems-star-atlas-hero.webp"
+    },
+    {
+      "id": "challenger-ikeda", "kind": "challenger", "catalogId": "ikeda-datamatics",
+      "label": "Datamatics", "verdict": "declined",
+      "lineage": "Arte de datos en blanco y negro", "thesis": "Campos de barras y cifras monoespaciadas.",
+      "palette": ["#000000", "#FFFFFF"], "materials": ["barras", "cifras mono"],
+      "viewport": "Campo de barras.", "risk": "Frío y estroboscópico.",
+      "case": "Pierde en identificación y en claridad.",
+      "kept": "Disciplina de cifras tabulares.",
+      "hero": "https://impeccable.style/worlds/cards/ikeda-datamatics-hero.webp"
+    },
+    {
+      "id": "challenger-rail", "kind": "challenger", "catalogId": "rw-centre-rail-reference-setting",
+      "label": "Riel central", "verdict": "declined",
+      "lineage": "Ediciones de referencia con margen anotado", "thesis": "Estados como marcas impresas.",
+      "palette": ["#1C1C1C", "#EFE9DD", "#C2402A"], "materials": ["papel hueso", "reglas finas"],
+      "viewport": "Dos columnas con riel.", "risk": "Demasiado editorial para un celular.",
+      "case": "Pierde en ambos ejes en pantallas de teléfono.",
+      "kept": "Un vocabulario único de estados.",
+      "hero": "https://impeccable.style/worlds/cards/rw-centre-rail-reference-setting-hero.webp"
+    },
+    {
+      "id": "challenger-emigre", "kind": "challenger", "catalogId": "emigre-bitmap-specimen",
+      "label": "Espécimen bitmap", "verdict": "declined",
+      "lineage": "Espécimenes tipográficos Emigre", "thesis": "Una forma repetida a muchas escalas.",
+      "palette": ["#FFFFFF", "#111111", "#FF3B00"], "materials": ["pixel", "trama"],
+      "viewport": "Titular pixelado.", "risk": "Ilegible para lo práctico.",
+      "case": "Pierde en ambos ejes.",
+      "kept": "Una misma forma a varias escalas.",
+      "hero": "https://impeccable.style/worlds/cards/emigre-bitmap-specimen-hero.webp"
+    }
+  ],
+  "reroll": {"registers": ["safer", "bolder"]},
+  "buildPath": {"value": "code"},
+  "canon": true,
+  "canonCard": {
+    "kind": "canon", "label": "El estándar de apps",
+    "thesis": "Lo que hacen las apps de asistencia, ejecutado con cuidado.",
+    "palette": ["#FFFFFF", "#111827", "#2563EB"],
+    "materials": ["blanco limpio", "acento azul"],
+    "viewport": "Barra blanca, lista con checkboxes, botón azul abajo.",
+    "risk": "Indistinguible de cualquier otra app, por diseño.",
+    "html": ".impeccable/mocks/decision/canon.html", "htmlFrame": "390x844"
+  },
+  "steer": true
+}
