@@ -123,7 +123,7 @@ export default function Report({ onLogout }: Props) {
                             <Cell value={item.counts.morning} met={r.total.met} perm={!!p?.morning_prayer} />
                             <Cell value={item.counts.pm} met={r.total.met} perm={!!p?.pm_prayer} />
                             <Cell value={item.counts.rehearsal} met={r.rehearsal.met} perm={!!p?.rehearsal} />
-                            <td>{item.isEligible ? <span className="tag ok">Sube</span> : <span className="tag miss">No</span>}</td>
+                            <td className="st" role="img" aria-label={item.isEligible ? 'Sube' : 'No sube'}>{item.isEligible ? '✅' : '❌'}</td>
                           </tr>
                         );
                       })}

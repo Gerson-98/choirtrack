@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ChevronLeft, ChevronRight, ChevronDown, LogOut, CalendarDays, Star, ChartColumn, Hand, Users, Check,
+  ChevronLeft, ChevronRight, ChevronDown, LogOut, CalendarDays, Star, ChartColumn, Hand, Users,
   Sunrise, Music,
 } from 'lucide-react';
 import {
@@ -161,10 +161,10 @@ function EligRow({ item }: { item: EligibilityItem }) {
         <span className="nm">{item.member.name}</span>
         {perm && <span className="tag perm" title="Tiene permiso de ausencia esta semana"><Hand size={13} />Permiso</span>}
         {item.isEligible
-          ? <span className="tag ok"><Check size={14} />Sube</span>
+          ? <span className="st" role="img" aria-label="Sube">✅</span>
           : r.oneAway
             ? <span className="tag warn">Le falta 1</span>
-            : <span className="tag miss">No sube</span>}
+            : <span className="st" role="img" aria-label="No sube">❌</span>}
       </div>
       <div className="reqs">
         <Req label="5am" icon={<Sunrise size={12} />} value={r.am.value} goal={REQ.am} met={r.am.met} perm={r.am.perm} />

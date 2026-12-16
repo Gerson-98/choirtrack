@@ -113,12 +113,12 @@ export default function Dashboard({ onLogout }: Props) {
       ctx.fillStyle = '#f4f5f9'; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = '#1f2a56'; ctx.fillRect(0, 0, W, 110);
       ['#b8336a', '#12808a', '#d99a0b', '#5b4bb7'].forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect((W / 4) * i, 110, W / 4, 8); });
-      ctx.fillStyle = '#fff'; ctx.font = font(800, 26); ctx.fillText('Quién sube el domingo', 32, 50);
+      ctx.fillStyle = '#fff'; ctx.font = font(800, 26); ctx.fillText(`Semana ${weekLabel}`, 32, 50);
       ctx.fillStyle = '#b9c0e3'; ctx.font = font(500, 15);
-      ctx.fillText(`Semana ${weekLabel} · generado ${format(new Date(), "d MMM yyyy, HH:mm", { locale: es })}`, 32, 80);
+      ctx.fillText(`Generado ${format(new Date(), "d MMM yyyy, HH:mm", { locale: es })}`, 32, 80);
       const yes = eligibility.filter(e => e.isEligible).length;
-      ctx.fillStyle = '#1e7f4f'; ctx.font = font(700, 16); ctx.fillText(`Suben: ${yes}`, 32, 142);
-      ctx.fillStyle = '#b8322a'; ctx.fillText(`No suben: ${eligibility.length - yes}`, 160, 142);
+      ctx.fillStyle = '#1e7f4f'; ctx.font = font(700, 16); ctx.fillText(`✅ Suben: ${yes}`, 32, 142);
+      ctx.fillStyle = '#b8322a'; ctx.fillText(`❌ No suben: ${eligibility.length - yes}`, 180, 142);
 
       let y = headH;
       for (const v of voices) {
@@ -142,8 +142,8 @@ export default function Dashboard({ onLogout }: Props) {
             ctx.fillStyle = p.ok ? '#1e7f4f' : '#b8322a'; ctx.font = font(700, 12); ctx.fillText(p.t, px + 10, y + 27);
             px += 124;
           }
-          ctx.fillStyle = it.isEligible ? '#1e7f4f' : '#b8322a'; ctx.font = font(800, 13);
-          ctx.fillText(it.isEligible ? 'SUBE' : 'NO', W - 70, y + 28);
+          ctx.font = font(400, 20);
+          ctx.fillText(it.isEligible ? '✅' : '❌', W - 62, y + 30);
           y += rowH;
         }
       }
@@ -152,7 +152,7 @@ export default function Dashboard({ onLogout }: Props) {
   };
   const yesCount = eligibility.filter(e => e.isEligible).length;
   const { blob, preparing } = usePreparedImage(buildImage, `${weekStart.getTime()}|${eligibility.length}|${yesCount}`, tab === 'elegibles' && eligibility.length > 0);
-  const shareText = `Quién sube el domingo · semana ${weekLabel} · ${yesCount} de ${eligibility.length} suben`;
+  const shareText = `Semana ${weekLabel} · ✅ ${yesCount} suben · ❌ ${eligibility.length - yesCount} no suben`;
 
   const header = (
     <Header
