@@ -84,6 +84,35 @@ export class UniformsService implements OnModuleInit {
     return { date, women, men, note };
   }
 
+  /** Pasa el uniforme de `from` a `to`. Si `to` ya tenía uno, se intercambian. */
+  async swap(from: string, to: string) {
+    const ok = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d);
+    if (!ok(from) || !ok(to) || from === to) throw new BadRequestException('Fechas inválidas');
+    await this.ensure();
+    const rows = await this.prisma.$queryRawUnsafe<Uniform[]>(
+      `SELECT to_char("date",'YYYY-MM-DD') AS "date","women","men","note" FROM "Uniform" WHERE "date" IN ($1::date,$2::date)`,
+      from, to,
+    );
+    const a = rows.find((r) => r.date === from);
+    const b = rows.find((r) => r.date === to);
+    if (!a) throw new NotFoundException('Ese domingo no tiene uniforme');
+    const upsert = (date: string, u: Uniform) =>
+      this.prisma.$executeRawUnsafe(
+        `INSERT INTO "Uniform" ("date","women","men","note","updatedAt") VALUES ($1::date,$2,$3,$4,NOW())
+         ON CONFLICT ("date") DO UPDATE SET "women"=$2,"men"=$3,"note"=$4,"updatedAt"=NOW()`,
+        date, u.women, u.men, u.note,
+      );
+    // Al intercambiar, la ropa cambia de fecha pero cada aviso se queda en su domingo.
+    // Si el destino estaba libre, se mueve todo (también el aviso).
+    const toU: Uniform = { ...a, date: to, note: b ? b.note : a.note };
+    const fromU: Uniform | null = b ? { ...b, date: from, note: a.note } : null;
+    await this.prisma.$transaction([
+      upsert(to, toU),
+      fromU ? upsert(from, fromU) : this.prisma.$executeRawUnsafe(`DELETE FROM "Uniform" WHERE "date" = $1::date`, from),
+    ]);
+    return { from: fromU, to: toU };
+  }
+
   async remove(date: string) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new BadRequestException('Fecha inválida');
     await this.ensure();

@@ -30,6 +30,13 @@ export class UniformsController {
     return { ok: true };
   }
 
+  @Post('swap')
+  @HttpCode(200)
+  swap(@Headers('x-uniform-pin') given: string, @Body() body: { from?: string; to?: string }) {
+    checkPin(given);
+    return this.uniforms.swap(String(body?.from ?? ''), String(body?.to ?? ''));
+  }
+
   @Put(':date')
   save(
     @Headers('x-uniform-pin') given: string,
