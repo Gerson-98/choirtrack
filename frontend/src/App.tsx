@@ -9,6 +9,7 @@ import Presentacion from './Presentacion';
 import Users from './Users';
 import Permissions from './Permissions';
 import Report from './Report';
+import Uniforms, { UniformsUnlock } from './Uniforms';
 
 const VALID_ROLES = ['director', 'oraciones', 'repasos'];
 
@@ -58,6 +59,9 @@ function App() {
   return (
     <Router>
       <Routes>
+        {/* Público: el coro consulta los uniformes sin iniciar sesión */}
+        <Route path="/uniformes" element={<Uniforms />} />
+        <Route path="/uniformes/editar" element={<UniformsUnlock />} />
         <Route
           path="/login"
           element={!isAuthenticated ? <Login onLogin={handleLogin} /> : <Navigate to="/" />}

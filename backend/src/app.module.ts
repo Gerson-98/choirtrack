@@ -9,6 +9,8 @@ import { UsersService } from './users.service';
 import { DirectorGuard } from './director.guard';
 import { PermissionsController } from './permissions.controller';
 import { PermissionsService } from './permissions.service';
+import { UniformsController } from './uniforms.controller';
+import { UniformsService } from './uniforms.service';
 
 @Module({
   imports: [
@@ -22,7 +24,7 @@ import { PermissionsService } from './permissions.service';
       inject: [ConfigService],
     }),
   ],
-  controllers: [AppController, UsersController, PermissionsController],
-  providers: [AppService, PrismaService, UsersService, DirectorGuard, PermissionsService],
+  controllers: [AppController, UsersController, PermissionsController, UniformsController],
+  providers: [AppService, PrismaService, UsersService, DirectorGuard, PermissionsService, UniformsService],
 })
 export class AppModule {}

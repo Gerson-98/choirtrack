@@ -58,3 +58,13 @@ model Permission {
 
   @@unique([memberId, sessionType, weekStart])
 }
+
+// Programa de uniformes de los domingos. El backend crea la tabla y carga 2027
+// por sí solo (ver src/uniforms.service.ts).
+model Uniform {
+  date      DateTime @id @db.Date
+  women     String[]
+  men       String[]
+  note      String?
+  updatedAt DateTime @default(now())
+}

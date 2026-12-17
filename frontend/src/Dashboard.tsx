@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { format, startOfWeek, endOfWeek, parseISO, addWeeks } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { RefreshCw, MonitorPlay, ChevronRight, TriangleAlert, History } from 'lucide-react';
+import { RefreshCw, MonitorPlay, ChevronRight, TriangleAlert, History, Shirt } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import api from './api';
 import { toLocalDateString, toGuatemalaTime } from './utils';
@@ -159,6 +159,9 @@ export default function Dashboard({ onLogout }: Props) {
       title="Coro · Director"
       subtitle={fechaHoy}
       actions={<>
+        <button className="icon-btn" onClick={() => navigate('/uniformes')} aria-label="Uniformes" title="Uniformes">
+          <Shirt size={20} />
+        </button>
         <button className="icon-btn" onClick={handleRefresh} aria-label="Actualizar" title="Actualizar">
           <RefreshCw size={20} className={refreshing ? 'spin' : ''} />
         </button>

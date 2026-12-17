@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { LogIn, Music, TriangleAlert } from 'lucide-react';
+import { LogIn, Music, TriangleAlert, Shirt, ChevronRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import api from './api';
 import { Weave } from './ui';
 
@@ -54,6 +55,11 @@ export default function Login({ onLogin }: Props) {
           {loading ? 'Entrando…' : 'Entrar'}
         </button>
         {loading && <p className="loading-note">Si el servidor estaba dormido, puede tardar hasta un minuto.</p>}
+        <Link to="/uniformes" className="uni-link">
+          <Shirt size={20} />
+          <span><b>Uniformes del coro</b><small>Consulta qué toca el domingo, sin iniciar sesión</small></span>
+          <ChevronRight size={20} />
+        </Link>
       </form>
     </div>
   );
