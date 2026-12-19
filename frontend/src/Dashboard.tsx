@@ -101,7 +101,7 @@ export default function Dashboard({ onLogout }: Props) {
   const buildImage = async (): Promise<Blob | null> => {
     {
       const byVoice = groupByVoice(eligibility, i => i.member.voice);
-      const W = 800, rowH = 46, voiceH = 44, headH = 150, footH = 40, scale = 2;
+      const W = 800, rowH = 54, voiceH = 52, headH = 168, footH = 40, scale = 3;
       const voices = VOICE_ORDER.filter(v => byVoice[v].length);
       const H = headH + voices.length * voiceH + eligibility.length * rowH + footH;
       const canvas = document.createElement('canvas');
@@ -111,39 +111,39 @@ export default function Dashboard({ onLogout }: Props) {
       const font = (w: number, s: number) => `${w} ${s}px system-ui, -apple-system, "Segoe UI", sans-serif`;
 
       ctx.fillStyle = '#f4f5f9'; ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = '#1f2a56'; ctx.fillRect(0, 0, W, 110);
-      ['#b8336a', '#12808a', '#d99a0b', '#5b4bb7'].forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect((W / 4) * i, 110, W / 4, 8); });
-      ctx.fillStyle = '#fff'; ctx.font = font(800, 26); ctx.fillText(`Semana ${weekLabel}`, 32, 50);
-      ctx.fillStyle = '#b9c0e3'; ctx.font = font(500, 15);
-      ctx.fillText(`Generado ${format(new Date(), "d MMM yyyy, HH:mm", { locale: es })}`, 32, 80);
+      ctx.fillStyle = '#1f2a56'; ctx.fillRect(0, 0, W, 118);
+      ['#b8336a', '#12808a', '#d99a0b', '#5b4bb7'].forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect((W / 4) * i, 118, W / 4, 8); });
+      ctx.fillStyle = '#fff'; ctx.font = font(800, 32); ctx.fillText(`Semana ${weekLabel}`, 32, 54);
+      ctx.fillStyle = '#b9c0e3'; ctx.font = font(500, 18);
+      ctx.fillText(`Generado ${format(new Date(), "d MMM yyyy, HH:mm", { locale: es })}`, 32, 88);
       const yes = eligibility.filter(e => e.isEligible).length;
-      ctx.fillStyle = '#1e7f4f'; ctx.font = font(700, 16); ctx.fillText(`✅ Suben: ${yes}`, 32, 142);
-      ctx.fillStyle = '#b8322a'; ctx.fillText(`❌ No suben: ${eligibility.length - yes}`, 180, 142);
+      ctx.fillStyle = '#1e7f4f'; ctx.font = font(700, 21); ctx.fillText(`✅ Suben: ${yes}`, 32, 152);
+      ctx.fillStyle = '#b8322a'; ctx.fillText(`❌ No suben: ${eligibility.length - yes}`, 210, 152);
 
       let y = headH;
       for (const v of voices) {
         const list = byVoice[v];
-        ctx.fillStyle = VOICE_HEX[v].v; ctx.beginPath(); ctx.arc(38, y + 26, 6, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = VOICE_HEX[v].ink; ctx.font = font(800, 15);
-        ctx.fillText(`${VOICE_LABELS[v]} · ${list.filter(i => i.isEligible).length} de ${list.length} suben`, 52, y + 31);
+        ctx.fillStyle = VOICE_HEX[v].v; ctx.beginPath(); ctx.arc(38, y + 30, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = VOICE_HEX[v].ink; ctx.font = font(800, 19);
+        ctx.fillText(`${VOICE_LABELS[v]} · ${list.filter(i => i.isEligible).length} de ${list.length} suben`, 54, y + 37);
         y += voiceH;
         for (const it of list) {
           const r = evaluate(it);
           ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(24, y + 3, W - 48, rowH - 6, 8); ctx.fill();
-          ctx.fillStyle = '#151a33'; ctx.font = font(500, 15); ctx.fillText(it.member.name, 40, y + 29);
+          ctx.fillStyle = '#151a33'; ctx.font = font(600, 19); ctx.fillText(it.member.name, 40, y + 34);
           const pills = [
             { t: r.am.perm && !(r.am.value >= REQ.am) ? '5am permiso' : `5am ${r.am.value}/${REQ.am}`, ok: r.am.met },
             { t: `Oraciones ${r.total.value}/${REQ.total}`, ok: r.total.met },
             { t: r.rehearsal.perm && !(r.rehearsal.value >= REQ.rehearsal) ? 'Ensayo permiso' : `Ensayos ${r.rehearsal.value}/${REQ.rehearsal}`, ok: r.rehearsal.met },
           ];
-          let px = 330;
+          let px = 300;
           for (const p of pills) {
-            ctx.fillStyle = p.ok ? '#e5f4ec' : '#fbe9e7'; ctx.beginPath(); ctx.roundRect(px, y + 12, 118, 22, 11); ctx.fill();
-            ctx.fillStyle = p.ok ? '#1e7f4f' : '#b8322a'; ctx.font = font(700, 12); ctx.fillText(p.t, px + 10, y + 27);
-            px += 124;
+            ctx.fillStyle = p.ok ? '#e5f4ec' : '#fbe9e7'; ctx.beginPath(); ctx.roundRect(px, y + 12, 128, 28, 14); ctx.fill();
+            ctx.fillStyle = p.ok ? '#1e7f4f' : '#b8322a'; ctx.font = font(700, 14.5); ctx.fillText(p.t, px + 10, y + 32);
+            px += 134;
           }
-          ctx.font = font(400, 20);
-          ctx.fillText(it.isEligible ? '✅' : '❌', W - 62, y + 30);
+          ctx.font = font(400, 26);
+          ctx.fillText(it.isEligible ? '✅' : '❌', W - 70, y + 36);
           y += rowH;
         }
       }

@@ -55,7 +55,7 @@ export default function Report({ onLogout }: Props) {
 
   const buildImage = async (): Promise<Blob | null> => {
     if (!tableRef.current) return null;
-    const canvas = await html2canvas(tableRef.current, { backgroundColor: '#ffffff', scale: 2.5, useCORS: true, logging: false });
+    const canvas = await html2canvas(tableRef.current, { backgroundColor: '#ffffff', scale: 4, useCORS: true, logging: false });
     return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
   };
   const { blob, preparing } = usePreparedImage(buildImage, `${data?.weekStart}|${filterName}|${filterVoice}|${filtered.length}`, !loading && !!data && filtered.length > 0);
