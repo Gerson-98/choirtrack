@@ -228,12 +228,7 @@ button:disabled { cursor: not-allowed; }
 .req .rt { height: 3px; border-radius: 2px; background: currentColor; opacity: 0.22; margin-top: 5px; overflow: hidden; }
 .req .rt i { display: block; height: 100%; background: currentColor; }
 
-/* Total de oraciones y detalle de días */
-.tot { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px; font-size: 0.8rem; color: var(--miss); }
-.tot.ok { color: var(--ok); }
-.tot b { font-size: 0.9rem; }
-.tot .rt { grid-column: 1 / -1; height: 3px; border-radius: 2px; background: color-mix(in srgb, currentColor 22%, transparent); overflow: hidden; }
-.tot .rt i { display: block; height: 100%; background: currentColor; }
+/* Detalle de días */
 .days { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
 .days[hidden] { display: none; }
 .days-h { font-size: 0.78rem; font-weight: 700; color: var(--muted); }

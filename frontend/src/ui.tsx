@@ -174,7 +174,6 @@ function EligRow({ item }: { item: EligibilityItem }) {
   const metOf = (t: SessionType) => (t === 'am_prayer' ? r.am.met : t === 'rehearsal' ? r.rehearsal.met : undefined);
   const permOf = (t: SessionType) => !!perms?.[t];
   const days = sel ? (item.days?.[sel] ?? []) : [];
-  const totalCls = r.total.met ? 'ok' : '';
   return (
     <div className="elig">
       <div className="elig-top">
@@ -197,11 +196,6 @@ function EligRow({ item }: { item: EligibilityItem }) {
           );
         })}
       </div>
-      <div className={`tot ${totalCls}`}>
-        <span>Oraciones (5am + 9am + 6pm)</span>
-        <b className="num">{r.total.value} / {REQ.total}</b>
-        <span className="rt"><i style={{ width: `${Math.min(100, (r.total.value / REQ.total) * 100)}%` }} /></span>
-      </div>
       <div id={detailId} className="days" hidden={!sel}>
         {sel && (
           <>
@@ -210,7 +204,9 @@ function EligRow({ item }: { item: EligibilityItem }) {
               ? <div className="days-l">{days.map(d => (
                 <span key={d} className="day-chip">{format(parseISO(d), 'EEE d MMM', { locale: es })}</span>
               ))}</div>
-              : <div className="small muted">{permOf(sel) ? 'No asistió, pero tiene permiso.' : 'No ha asistido esta semana.'}</div>}
+              : <div className="small muted">{valueOf(sel) > 0
+                ? `Asistió ${valueOf(sel)} ${valueOf(sel) === 1 ? 'vez' : 'veces'} (fecha no disponible).`
+                : permOf(sel) ? 'No asistió, pero tiene permiso.' : 'No ha asistido esta semana.'}</div>}
             {days.length > 0 && permOf(sel) && <div className="small muted">Además tiene permiso.</div>}
           </>
         )}

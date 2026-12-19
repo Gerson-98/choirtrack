@@ -106,8 +106,10 @@ export function WhatsAppButton({ blob, preparing, filename, text, className = ''
 
   return (
     <>
-      <button className={`btn btn-wa ${className}`} onClick={onClick} disabled={!blob}>
-        <WhatsAppIcon />{preparing ? 'Preparando imagen…' : 'Compartir por WhatsApp'}
+      <button className={`btn btn-wa ${className}`} onClick={onClick} disabled={!blob}
+        aria-label={preparing ? 'Preparando imagen para WhatsApp' : 'Compartir imagen por WhatsApp'}
+        title="Compartir por WhatsApp" aria-busy={preparing}>
+        <WhatsAppIcon size={26} />
       </button>
       {note && <Toast kind="ok">{note}</Toast>}
     </>
