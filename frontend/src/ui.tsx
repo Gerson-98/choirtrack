@@ -196,12 +196,12 @@ function EligRow({ item }: { item: EligibilityItem }) {
           );
         })}
       </div>
-      <div id={detailId} className="days" hidden={!sel}>
+      <div id={detailId} className="det-days" hidden={!sel}>
         {sel && (
           <>
-            <div className="days-h">{SESSIONS[sel].label} · esta semana</div>
+            <div className="det-days-h">{SESSIONS[sel].label} · esta semana</div>
             {days.length > 0
-              ? <div className="days-l">{days.map(d => (
+              ? <div className="det-days-l">{days.map(d => (
                 <span key={d} className="day-chip">{format(parseISO(d), 'EEE d MMM', { locale: es })}</span>
               ))}</div>
               : <div className="small muted">{valueOf(sel) > 0

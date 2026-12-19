@@ -229,10 +229,10 @@ button:disabled { cursor: not-allowed; }
 .req .rt i { display: block; height: 100%; background: currentColor; }
 
 /* Detalle de días */
-.days { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
-.days[hidden] { display: none; }
-.days-h { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
-.days-l { display: flex; flex-wrap: wrap; gap: 6px; }
+.det-days { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.det-days[hidden] { display: none; }
+.det-days-h { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+.det-days-l { display: flex; flex-wrap: wrap; gap: 6px; }
 .day-chip { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font-size: 0.85rem; font-weight: 600; text-transform: capitalize; }
 
 /* Fila de miembro en elegibilidad */
