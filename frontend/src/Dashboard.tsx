@@ -117,30 +117,35 @@ export default function Dashboard({ onLogout }: Props) {
       ctx.fillStyle = '#b9c0e3'; ctx.font = font(500, 18);
       ctx.fillText(`Generado ${format(new Date(), "d MMM yyyy, HH:mm", { locale: es })}`, 32, 88);
       const yes = eligibility.filter(e => e.isEligible).length;
-      ctx.fillStyle = '#1e7f4f'; ctx.font = font(700, 21); ctx.fillText(`✅ Suben: ${yes}`, 32, 152);
-      ctx.fillStyle = '#b8322a'; ctx.fillText(`❌ No suben: ${eligibility.length - yes}`, 210, 152);
+      ctx.fillStyle = '#1e7f4f'; ctx.font = font(700, 21); ctx.fillText(`✅ ${yes}`, 32, 152);
+      ctx.fillStyle = '#b8322a'; ctx.fillText(`❌ ${eligibility.length - yes}`, 130, 152);
 
       let y = headH;
       for (const v of voices) {
         const list = byVoice[v];
         ctx.fillStyle = VOICE_HEX[v].v; ctx.beginPath(); ctx.arc(38, y + 30, 7, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = VOICE_HEX[v].ink; ctx.font = font(800, 19);
-        ctx.fillText(`${VOICE_LABELS[v]} · ${list.filter(i => i.isEligible).length} de ${list.length} suben`, 54, y + 37);
+        ctx.fillText(`${VOICE_LABELS[v]} · ✅ ${list.filter(i => i.isEligible).length} · ❌ ${list.filter(i => !i.isEligible).length}`, 54, y + 37);
         y += voiceH;
         for (const it of list) {
           const r = evaluate(it);
           ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(24, y + 3, W - 48, rowH - 6, 8); ctx.fill();
           ctx.fillStyle = '#151a33'; ctx.font = font(600, 19); ctx.fillText(it.member.name, 40, y + 34);
           const pills = [
-            { t: r.am.perm && !(r.am.value >= REQ.am) ? '5am permiso' : `5am ${r.am.value}/${REQ.am}`, ok: r.am.met },
-            { t: `Oraciones ${r.total.value}/${REQ.total}`, ok: r.total.met },
-            { t: r.rehearsal.perm && !(r.rehearsal.value >= REQ.rehearsal) ? 'Ensayo permiso' : `Ensayos ${r.rehearsal.value}/${REQ.rehearsal}`, ok: r.rehearsal.met },
+            { t: `5am ${it.counts.am}`, ok: r.am.met, perm: r.am.perm && it.counts.am < REQ.am },
+            { t: `9am ${it.counts.morning}` },
+            { t: `6pm ${it.counts.pm}` },
+            { t: `Ensayo ${it.counts.rehearsal}`, ok: r.rehearsal.met, perm: r.rehearsal.perm && it.counts.rehearsal < REQ.rehearsal },
           ];
-          let px = 300;
+          let px = 270;
           for (const p of pills) {
-            ctx.fillStyle = p.ok ? '#e5f4ec' : '#fbe9e7'; ctx.beginPath(); ctx.roundRect(px, y + 12, 128, 28, 14); ctx.fill();
-            ctx.fillStyle = p.ok ? '#1e7f4f' : '#b8322a'; ctx.font = font(700, 14.5); ctx.fillText(p.t, px + 10, y + 32);
-            px += 134;
+            const neutral = p.ok === undefined;
+            ctx.fillStyle = neutral ? '#eceef5' : p.perm ? '#e8eaf8' : p.ok ? '#e5f4ec' : '#fbe9e7';
+            ctx.beginPath(); ctx.roundRect(px, y + 12, 100, 28, 14); ctx.fill();
+            ctx.fillStyle = neutral ? '#151a33' : p.perm ? '#3949ab' : p.ok ? '#1e7f4f' : '#b8322a';
+            ctx.font = font(700, 15); ctx.textAlign = 'center';
+            ctx.fillText(p.t, px + 50, y + 32); ctx.textAlign = 'left';
+            px += 108;
           }
           ctx.font = font(400, 26);
           ctx.fillText(it.isEligible ? '✅' : '❌', W - 70, y + 36);
