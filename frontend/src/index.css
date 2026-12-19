@@ -215,8 +215,11 @@ button:disabled { cursor: not-allowed; }
 .tag.warn { background: var(--warn-bg); color: var(--warn); }
 
 /* Requisitos: hilos cortos */
-.reqs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.req { border-radius: 10px; padding: 7px 8px 8px; background: var(--miss-bg); color: var(--miss); min-width: 0; }
+.reqs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.req { display: block; width: 100%; text-align: left; border-radius: 10px; padding: 7px 8px 8px; background: var(--miss-bg); color: var(--miss); min-width: 0; border: 1.5px solid transparent; cursor: pointer; transition: border-color 150ms var(--ease); }
+.req.plain { background: var(--surface-2); color: var(--text); }
+.req[aria-expanded='true'] { border-color: currentColor; }
+.req .rv, .req .rt { display: block; }
 .req.ok { background: var(--ok-bg); color: var(--ok); }
 .req.perm { background: var(--perm-bg); color: var(--perm); }
 .req .rl { font-size: 0.72rem; font-weight: 600; opacity: 0.9; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
@@ -224,6 +227,18 @@ button:disabled { cursor: not-allowed; }
 .req .rv small { font-size: 0.75rem; font-weight: 600; opacity: 0.8; }
 .req .rt { height: 3px; border-radius: 2px; background: currentColor; opacity: 0.22; margin-top: 5px; overflow: hidden; }
 .req .rt i { display: block; height: 100%; background: currentColor; }
+
+/* Total de oraciones y detalle de días */
+.tot { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px; font-size: 0.8rem; color: var(--miss); }
+.tot.ok { color: var(--ok); }
+.tot b { font-size: 0.9rem; }
+.tot .rt { grid-column: 1 / -1; height: 3px; border-radius: 2px; background: color-mix(in srgb, currentColor 22%, transparent); overflow: hidden; }
+.tot .rt i { display: block; height: 100%; background: currentColor; }
+.days { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.days[hidden] { display: none; }
+.days-h { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+.days-l { display: flex; flex-wrap: wrap; gap: 6px; }
+.day-chip { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font-size: 0.85rem; font-weight: 600; text-transform: capitalize; }
 
 /* Fila de miembro en elegibilidad */
 .elig { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }

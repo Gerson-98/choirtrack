@@ -179,8 +179,10 @@ export class AppService {
       let pmCount = 0;
       let morningCount = 0;
       let rehearsalCount = 0;
+      const days: Record<string, string[]> = { am_prayer: [], morning_prayer: [], pm_prayer: [], rehearsal: [] };
 
       member.attendances.forEach((att) => {
+        if (att.session.type in days) days[att.session.type].push(att.session.date.toISOString().slice(0, 10));
         if (att.session.type === 'am_prayer') amCount++;
         if (att.session.type === 'pm_prayer') pmCount++;
         if (att.session.type === 'morning_prayer') morningCount++;
@@ -225,6 +227,7 @@ export class AppService {
           morning_prayer: hasMorningPerm,
           rehearsal: hasRehearsalPerm,
         },
+        days: Object.fromEntries(Object.entries(days).map(([k, v]) => [k, v.sort()])),
         isEligible,
       };
     });

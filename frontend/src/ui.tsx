@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { format, parseISO } from 'date-fns';
+import { es } from 'date-fns/locale';
 import {
   ChevronLeft, ChevronRight, ChevronDown, LogOut, CalendarDays, Star, ChartColumn, Hand, Users,
-  Sunrise, Music,
 } from 'lucide-react';
 import {
-  VOICE_ORDER, VOICE_LABELS, REQ, evaluate, groupByVoice, hasAnyPermission,
+  VOICE_ORDER, VOICE_LABELS, SESSIONS, REQ, evaluate, groupByVoice, hasAnyPermission,
 } from './constants';
-import type { EligibilityItem } from './constants';
+import type { EligibilityItem, SessionType } from './constants';
 
 // ── Cabecera índigo con banda tejida ──────────────────────
 
@@ -137,24 +138,43 @@ export function DirectorNav({ active }: { active: NavKey }) {
 
 // ── Elegibilidad (compartida por Dashboard y la pantalla Elegibles) ──
 
-function Req({ label, icon, value, goal, met, perm }: {
-  label: string; icon: ReactNode; value: number; goal: number; met: boolean; perm: boolean;
+function Req({ label, icon, value, goal, met, perm, open, onClick, controls }: {
+  label: string; icon: ReactNode; value: number; goal?: number; met?: boolean; perm?: boolean;
+  open: boolean; onClick: () => void; controls: string;
 }) {
-  const cls = perm && !(value >= goal) ? 'perm' : met ? 'ok' : '';
+  const showPerm = !!perm && (goal === undefined || value < goal);
+  const cls = showPerm ? 'perm' : goal === undefined ? 'plain' : met ? 'ok' : '';
   return (
-    <div className={`req ${cls}`}>
-      <div className="rl">{icon}{label}</div>
-      <div className="rv">
-        {perm && !(value >= goal) ? <>Permiso</> : <>{value}<small> / {goal}</small></>}
-      </div>
-      <div className="rt"><i style={{ width: `${Math.min(100, (value / goal) * 100)}%` }} /></div>
-    </div>
+    <button type="button" className={`req ${cls}`} aria-expanded={open} aria-controls={controls} onClick={onClick}>
+      <span className="rl">{icon}{label}</span>
+      <span className="rv">
+        {showPerm ? <>Permiso</> : <>{value}{goal !== undefined && <small> / {goal}</small>}</>}
+      </span>
+      {goal !== undefined && <span className="rt"><i style={{ width: `${Math.min(100, (value / goal) * 100)}%` }} /></span>}
+    </button>
   );
 }
 
+const DETAIL_TYPES: { type: SessionType; goal?: number }[] = [
+  { type: 'am_prayer', goal: REQ.am },
+  { type: 'morning_prayer' },
+  { type: 'pm_prayer' },
+  { type: 'rehearsal', goal: REQ.rehearsal },
+];
+
 function EligRow({ item }: { item: EligibilityItem }) {
+  const [sel, setSel] = useState<SessionType | null>(null);
   const r = evaluate(item);
   const perm = hasAnyPermission(item);
+  const perms = item.permissions;
+  const detailId = `det-${item.member.id}`;
+  const valueOf = (t: SessionType) =>
+    t === 'am_prayer' ? item.counts.am : t === 'morning_prayer' ? item.counts.morning
+      : t === 'pm_prayer' ? item.counts.pm : item.counts.rehearsal;
+  const metOf = (t: SessionType) => (t === 'am_prayer' ? r.am.met : t === 'rehearsal' ? r.rehearsal.met : undefined);
+  const permOf = (t: SessionType) => !!perms?.[t];
+  const days = sel ? (item.days?.[sel] ?? []) : [];
+  const totalCls = r.total.met ? 'ok' : '';
   return (
     <div className="elig">
       <div className="elig-top">
@@ -167,9 +187,33 @@ function EligRow({ item }: { item: EligibilityItem }) {
             : <span className="st" role="img" aria-label="No sube">❌</span>}
       </div>
       <div className="reqs">
-        <Req label="5am" icon={<Sunrise size={12} />} value={r.am.value} goal={REQ.am} met={r.am.met} perm={r.am.perm} />
-        <Req label="Oraciones" icon={null} value={r.total.value} goal={REQ.total} met={r.total.met} perm={false} />
-        <Req label="Ensayos" icon={<Music size={12} />} value={r.rehearsal.value} goal={REQ.rehearsal} met={r.rehearsal.met} perm={r.rehearsal.perm} />
+        {DETAIL_TYPES.map(({ type, goal }) => {
+          const S = SESSIONS[type];
+          const Icon = S.icon;
+          return (
+            <Req key={type} label={S.short} icon={<Icon size={12} />} value={valueOf(type)} goal={goal}
+              met={metOf(type)} perm={permOf(type)} open={sel === type} controls={detailId}
+              onClick={() => setSel(sel === type ? null : type)} />
+          );
+        })}
+      </div>
+      <div className={`tot ${totalCls}`}>
+        <span>Oraciones (5am + 9am + 6pm)</span>
+        <b className="num">{r.total.value} / {REQ.total}</b>
+        <span className="rt"><i style={{ width: `${Math.min(100, (r.total.value / REQ.total) * 100)}%` }} /></span>
+      </div>
+      <div id={detailId} className="days" hidden={!sel}>
+        {sel && (
+          <>
+            <div className="days-h">{SESSIONS[sel].label} · esta semana</div>
+            {days.length > 0
+              ? <div className="days-l">{days.map(d => (
+                <span key={d} className="day-chip">{format(parseISO(d), 'EEE d MMM', { locale: es })}</span>
+              ))}</div>
+              : <div className="small muted">{permOf(sel) ? 'No asistió, pero tiene permiso.' : 'No ha asistido esta semana.'}</div>}
+            {days.length > 0 && permOf(sel) && <div className="small muted">Además tiene permiso.</div>}
+          </>
+        )}
       </div>
     </div>
   );

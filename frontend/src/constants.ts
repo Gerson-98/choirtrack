@@ -59,6 +59,8 @@ export const REQ = { am: 2, total: 6, rehearsal: 2 };
 export interface EligibilityItem {
   member: { id: number; name: string; voice: string; gender?: string };
   counts: { am: number; pm: number; morning: number; rehearsal: number; total?: number };
+  /** Fechas (YYYY-MM-DD) en que asistió, por tipo de sesión */
+  days?: Partial<Record<SessionType, string[]>>;
   permissions?: { am_prayer: boolean; pm_prayer: boolean; morning_prayer: boolean; rehearsal: boolean };
   isEligible: boolean;
 }
