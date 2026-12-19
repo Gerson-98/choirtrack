@@ -99,61 +99,94 @@ export default function Dashboard({ onLogout }: Props) {
 
   // ── Exportar elegibilidad como PNG (para compartir) ───────
   const buildImage = async (): Promise<Blob | null> => {
-    {
-      const byVoice = groupByVoice(eligibility, i => i.member.voice);
-      const W = 800, rowH = 54, voiceH = 52, headH = 168, footH = 40, scale = 3;
-      const voices = VOICE_ORDER.filter(v => byVoice[v].length);
-      const H = headH + voices.length * voiceH + eligibility.length * rowH + footH;
-      const canvas = document.createElement('canvas');
-      canvas.width = W * scale; canvas.height = H * scale;
-      const ctx = canvas.getContext('2d')!;
-      ctx.scale(scale, scale);
-      const font = (w: number, s: number) => `${w} ${s}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+    const byVoice = groupByVoice(eligibility, i => i.member.voice);
+    const voices = VOICE_ORDER.filter(v => byVoice[v].length);
+    // Varias personas → dos columnas: imagen más ancha y baja, que WhatsApp no achica tanto.
+    const cols = eligibility.length > 10 ? 2 : 1;
+    const PAD = 28, GAP = 28, COL_W = 640, ROW_H = 56, VOICE_H = 52, VOICE_GAP = 12, HEAD_H = 196, FOOT = 28;
+    const PILL_W = 88, PILL_GAP = 6, PILLS_W = PILL_W * 4 + PILL_GAP * 3;
 
-      ctx.fillStyle = '#f4f5f9'; ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = '#1f2a56'; ctx.fillRect(0, 0, W, 118);
-      ['#b8336a', '#12808a', '#d99a0b', '#5b4bb7'].forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect((W / 4) * i, 118, W / 4, 8); });
-      ctx.fillStyle = '#fff'; ctx.font = font(800, 32); ctx.fillText(`Semana ${weekLabel}`, 32, 54);
-      ctx.fillStyle = '#b9c0e3'; ctx.font = font(500, 18);
-      ctx.fillText(`Generado ${format(new Date(), "d MMM yyyy, HH:mm", { locale: es })}`, 32, 88);
-      const yes = eligibility.filter(e => e.isEligible).length;
-      ctx.fillStyle = '#1e7f4f'; ctx.font = font(700, 21); ctx.fillText(`✅ ${yes}`, 32, 152);
-      ctx.fillStyle = '#b8322a'; ctx.fillText(`❌ ${eligibility.length - yes}`, 130, 152);
+    const colHeight = (vs: typeof voices) => vs.reduce((h, v) => h + VOICE_H + byVoice[v].length * ROW_H + VOICE_GAP, 0);
+    // Reparte las voces entre columnas, en orden, con la altura más pareja posible.
+    let colsVoices: (typeof voices)[] = [voices];
+    if (cols === 2 && voices.length > 1) {
+      let best = 1, bestDiff = Infinity;
+      for (let k = 1; k < voices.length; k++) {
+        const diff = Math.abs(colHeight(voices.slice(0, k)) - colHeight(voices.slice(k)));
+        if (diff < bestDiff) { bestDiff = diff; best = k; }
+      }
+      colsVoices = [voices.slice(0, best), voices.slice(best)];
+    }
+    const nCols = colsVoices.length;
+    const W = PAD * 2 + nCols * COL_W + (nCols - 1) * GAP;
+    const H = HEAD_H + Math.max(...colsVoices.map(colHeight)) + FOOT;
+    // ~1600 px en el lado largo: el tamaño que WhatsApp envía sin reducir.
+    const scale = Math.min(3, Math.max(1, 1600 / Math.max(W, H)));
 
-      let y = headH;
-      for (const v of voices) {
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(W * scale); canvas.height = Math.round(H * scale);
+    const ctx = canvas.getContext('2d')!;
+    ctx.scale(scale, scale);
+    ctx.textBaseline = 'alphabetic';
+    const font = (w: number, s: number) => `${w} ${s}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+    const fit = (t: string, max: number) => {
+      if (ctx.measureText(t).width <= max) return t;
+      while (t.length > 1 && ctx.measureText(t + '…').width > max) t = t.slice(0, -1);
+      return t.trimEnd() + '…';
+    };
+
+    ctx.fillStyle = '#f4f5f9'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#1f2a56'; ctx.fillRect(0, 0, W, 120);
+    ['#b8336a', '#12808a', '#d99a0b', '#5b4bb7'].forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect((W / 4) * i, 120, W / 4 + 1, 8); });
+    ctx.fillStyle = '#fff'; ctx.font = font(800, 36); ctx.fillText(`Semana ${weekLabel}`, PAD + 4, 60);
+    ctx.fillStyle = '#b9c0e3'; ctx.font = font(500, 20);
+    ctx.fillText(`Generado ${format(new Date(), "d MMM yyyy, HH:mm", { locale: es })}`, PAD + 4, 96);
+    const yes = eligibility.filter(e => e.isEligible).length;
+    ctx.font = font(800, 26);
+    ctx.fillStyle = '#1e7f4f'; ctx.fillText(`✅ ${yes}`, PAD + 4, 172);
+    ctx.fillStyle = '#b8322a'; ctx.fillText(`❌ ${eligibility.length - yes}`, PAD + 130, 172);
+
+    colsVoices.forEach((vs, ci) => {
+      const x = PAD + ci * (COL_W + GAP);
+      let y = HEAD_H;
+      for (const v of vs) {
         const list = byVoice[v];
-        ctx.fillStyle = VOICE_HEX[v].v; ctx.beginPath(); ctx.arc(38, y + 30, 7, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = VOICE_HEX[v].ink; ctx.font = font(800, 19);
-        ctx.fillText(`${VOICE_LABELS[v]} · ✅ ${list.filter(i => i.isEligible).length} · ❌ ${list.filter(i => !i.isEligible).length}`, 54, y + 37);
-        y += voiceH;
+        ctx.fillStyle = VOICE_HEX[v].v; ctx.beginPath(); ctx.arc(x + 12, y + 30, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = VOICE_HEX[v].ink; ctx.font = font(800, 22);
+        ctx.fillText(`${VOICE_LABELS[v]} · ✅ ${list.filter(i => i.isEligible).length} · ❌ ${list.filter(i => !i.isEligible).length}`, x + 30, y + 38);
+        y += VOICE_H;
         for (const it of list) {
           const r = evaluate(it);
-          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(24, y + 3, W - 48, rowH - 6, 8); ctx.fill();
-          ctx.fillStyle = '#151a33'; ctx.font = font(600, 19); ctx.fillText(it.member.name, 40, y + 34);
+          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(x, y + 3, COL_W, ROW_H - 6, 10); ctx.fill();
+          const pillsX = x + COL_W - 52 - PILLS_W;
+          ctx.fillStyle = '#151a33'; ctx.font = font(650, 21);
+          ctx.fillText(fit(it.member.name, pillsX - (x + 16) - 10), x + 16, y + 36);
           const pills = [
             { t: `5am ${it.counts.am}`, ok: r.am.met, perm: r.am.perm && it.counts.am < REQ.am },
             { t: `9am ${it.counts.morning}` },
             { t: `6pm ${it.counts.pm}` },
             { t: `Ensayo ${it.counts.rehearsal}`, ok: r.rehearsal.met, perm: r.rehearsal.perm && it.counts.rehearsal < REQ.rehearsal },
-          ];
-          let px = 270;
+          ] as { t: string; ok?: boolean; perm?: boolean }[];
+          let px = pillsX;
+          ctx.textAlign = 'center';
           for (const p of pills) {
             const neutral = p.ok === undefined;
             ctx.fillStyle = neutral ? '#eceef5' : p.perm ? '#e8eaf8' : p.ok ? '#e5f4ec' : '#fbe9e7';
-            ctx.beginPath(); ctx.roundRect(px, y + 12, 100, 28, 14); ctx.fill();
+            ctx.beginPath(); ctx.roundRect(px, y + 12, PILL_W, 32, 16); ctx.fill();
             ctx.fillStyle = neutral ? '#151a33' : p.perm ? '#3949ab' : p.ok ? '#1e7f4f' : '#b8322a';
-            ctx.font = font(700, 15); ctx.textAlign = 'center';
-            ctx.fillText(p.t, px + 50, y + 32); ctx.textAlign = 'left';
-            px += 108;
+            ctx.font = font(750, 17);
+            ctx.fillText(fit(p.t, PILL_W - 10), px + PILL_W / 2, y + 34);
+            px += PILL_W + PILL_GAP;
           }
           ctx.font = font(400, 26);
-          ctx.fillText(it.isEligible ? '✅' : '❌', W - 70, y + 36);
-          y += rowH;
+          ctx.fillText(it.isEligible ? '✅' : '❌', x + COL_W - 26, y + 38);
+          ctx.textAlign = 'left';
+          y += ROW_H;
         }
+        y += VOICE_GAP;
       }
-      return new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'));
-    }
+    });
+    return new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'));
   };
   const yesCount = eligibility.filter(e => e.isEligible).length;
   const { blob, preparing } = usePreparedImage(buildImage, `${weekStart.getTime()}|${eligibility.length}|${yesCount}`, tab === 'elegibles' && eligibility.length > 0);
