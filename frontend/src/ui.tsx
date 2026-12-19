@@ -181,9 +181,7 @@ function EligRow({ item }: { item: EligibilityItem }) {
         {perm && <span className="tag perm" title="Tiene permiso de ausencia esta semana"><Hand size={13} />Permiso</span>}
         {item.isEligible
           ? <span className="st" role="img" aria-label="Sube">✅</span>
-          : r.oneAway
-            ? <span className="tag warn">Le falta 1</span>
-            : <span className="st" role="img" aria-label="No sube">❌</span>}
+          : <span className="st" role="img" aria-label="No sube">❌</span>}
       </div>
       <div className="reqs">
         {DETAIL_TYPES.map(({ type, goal }) => {
