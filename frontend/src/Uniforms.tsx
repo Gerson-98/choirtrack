@@ -57,7 +57,7 @@ function palette(pieces: string[]) {
 
 // «Toga Azul Rey con plata» → prenda «Toga», detalle «Azul Rey con plata»
 function split(piece: string) {
-  const m = piece.match(/^(Blusa y Saco|Camisa y Saco|Toga|Falda|Blusa|Vestido|Chalina|Pantalón|Camisa|Corbata|Traje|Saco)\s+(.*)$/i);
+  const m = piece.match(/^(Blusa y Saco|Camisa y Saco|Toga|Falda|Blusa|Vestido|Chalina|Estola|Pantalón|Camisa|Corbata|Traje|Saco)\s+(.*)$/i);
   return m ? { garment: m[1], detail: m[2] } : { garment: '', detail: piece };
 }
 

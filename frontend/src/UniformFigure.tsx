@@ -48,11 +48,11 @@ function fabric(detail: string): Fabric {
   };
 }
 
-const GARMENT = /^(Blusa y Saco|Camisa y Saco|Toga|Falda|Blusa|Vestido|Chalina|Pantal[oó]n|Camisa|Corbata|Traje|Saco)\s+(.*)$/i;
+const GARMENT = /^(Blusa y Saco|Camisa y Saco|Toga|Falda|Blusa|Vestido|Chalina|Estola|Pantal[oó]n|Camisa|Corbata|Traje|Saco)\s+(.*)$/i;
 
 interface Outfit {
   toga?: Fabric; vestido?: Fabric; capa?: boolean; falda?: Fabric; blusa?: Fabric; saco?: Fabric;
-  chalina?: Fabric; pantalon?: Fabric; camisa?: Fabric; corbata?: Fabric;
+  chalina?: Fabric; estola?: Fabric; pantalon?: Fabric; camisa?: Fabric; corbata?: Fabric;
 }
 
 function readOutfit(items: string[]): Outfit {
@@ -72,6 +72,7 @@ function readOutfit(items: string[]): Outfit {
     else if (g === 'traje') { o.saco = f; o.pantalon ??= f; }
     else if (g.startsWith('pantal')) o.pantalon = f;
     else if (g === 'chalina') o.chalina = f;
+    else if (g === 'estola') o.estola = f;
     else if (g === 'corbata') o.corbata = f;
   }
   return o;
@@ -108,8 +109,8 @@ export default function UniformFigure({ items, kind, label }: { items: string[];
     const id = `${uid}t${n++}`;
     defs.push(
       <pattern key={id} id={id} width="3" height="3" patternUnits="userSpaceOnUse">
-        <rect width="3" height="3" fill={f.tul} opacity="0.38" />
-        <circle cx="1.5" cy="1.5" r="0.7" fill={f.tul} opacity="0.7" />
+        <rect width="3" height="3" fill={f.tul} opacity="0.3" />
+        <circle cx="1.5" cy="1.5" r="0.55" fill={f.tul} opacity="0.5" />
       </pattern>,
     );
     return `url(#${id})`;
@@ -134,20 +135,25 @@ export default function UniformFigure({ items, kind, label }: { items: string[];
       <ellipse cx="80" cy="30" rx="14" ry="16" fill={SKIN} />
       <ellipse cx="80" cy="30" rx="14" ry="16" fill={vol} />
       {kind === 'w'
-        ? <><circle cx="80" cy="11" r="8" fill={HAIR} /><path d="M65.5 32 Q63 12 80 12.5 Q97 12 94.5 32 Q93 21 80 20 Q67 21 65.5 32Z" fill={HAIR} /></>
+        ? <>{!o.chalina && <circle cx="80" cy="11" r="8" fill={HAIR} />}<path d="M65.5 32 Q63 12 80 12.5 Q97 12 94.5 32 Q93 21 80 20 Q67 21 65.5 32Z" fill={HAIR} /></>
         : <path d="M66 28 Q65 12 80 12.5 Q95 12 94 28 Q91 19.5 80 19.5 Q69 19.5 66 28Z" fill={HAIR} />}
     </g>
   );
   const hands = (y: number, lx: number, rx: number) => (
     <g fill={SKIN}><circle cx={lx} cy={y} r="5.5" /><circle cx={rx} cy={y} r="5.5" /></g>
   );
+  // Estola: sobre los hombros, con las dos puntas cayendo al frente.
+  const stole = (f: Fabric) => <>
+    {piece("M64 62 Q80 53 96 62 L97 68 Q80 60 63 68 Z", f)}
+    {piece("M63 64 L74 70 L76 208 L63 208 Z", f)}
+    {piece("M97 64 L86 70 L84 208 L97 208 Z", f)}
+  </>;
   const shoes = (
     <g fill={SHOE}><ellipse cx="71" cy="333" rx="8.5" ry="4" /><ellipse cx="89" cy="333" rx="8.5" ry="4" /></g>
   );
 
   let body: ReactNode;
   if (kind === 'w') {
-    const legs = <g fill={SKIN}><rect x="66.5" y="240" width="9" height="92" rx="4" /><rect x="84.5" y="240" width="9" height="92" rx="4" /></g>;
     let dress: ReactNode;
     if (o.toga) {
       const t = o.toga;
@@ -166,12 +172,12 @@ export default function UniformFigure({ items, kind, label }: { items: string[];
       const v = o.vestido;
       dress = <>
         {o.capa && piece("M58 64 Q80 57 102 64 L123 212 Q80 222 37 212 Z", { ...v, c: mix(v.c, '#000000', 0.18) })}
-        {legs}{shoes}
+        {shoes}
         <g fill={SKIN}><path d="M51 86 L44 178 L52 180 L60 96 Z" /><path d="M109 86 L116 178 L108 180 L100 96 Z" /></g>
         {hands(183, 48, 112)}
         {head}
         {piece("M60 66 Q80 59 100 66 L102 92 Q98 116 98 140 L62 140 Q62 116 58 92 Z", v)}
-        {piece("M62 138 L98 138 L115 250 Q80 258 45 250 Z", v)}
+        {piece("M62 138 L98 138 L116 327 Q80 334 44 327 Z", v)}
         {piece("M60 66 Q49 70 49 90 L60 94 Z", v)}
         {piece("M100 66 Q111 70 111 90 L100 94 Z", v)}
       </>;
@@ -180,9 +186,9 @@ export default function UniformFigure({ items, kind, label }: { items: string[];
       const falda = o.falda ?? { c: '#2b2b33', metal: false };
       const top = o.saco ?? blusa;
       dress = <>
-        {legs}{shoes}
+        {shoes}
         {head}
-        {piece("M62 140 L98 140 L109 252 Q80 257 51 252 Z", falda)}
+        {piece("M62 140 L98 140 L112 327 Q80 333 48 327 Z", falda)}
         {piece("M60 66 Q80 59 100 66 L103 94 Q99 118 98 142 L62 142 Q61 118 57 94 Z", blusa)}
         {o.saco && <>
           {piece("M57 66 L72 62 L80 114 L88 62 L103 66 L106 100 L104 168 L56 168 L54 100 Z", o.saco)}
@@ -197,11 +203,10 @@ export default function UniformFigure({ items, kind, label }: { items: string[];
     const ch = o.chalina;
     body = <>
       {dress}
+      {o.estola && stole(o.estola)}
       {ch && <>
-        {piece("M66 61 Q80 52 94 61 L95 67 Q80 59 65 67 Z", ch)}
-        {piece("M64 64 L75 70 L77 208 L64 208 Z", ch)}
-        {piece("M96 64 L85 70 L83 208 L96 208 Z", ch)}
-        {piece("M66 62 Q80 76 94 62 L95 68 Q80 84 65 68 Z", ch)}
+        {/* Chalina sobre la cabeza: cubre el cabello y cae por los hombros */}
+        {piece("M66 40 Q62 7 80 7 Q98 7 94 40 Q100 56 108 72 L106 116 Q100 120 94 116 L92 62 Q93 50 92 44 Q91 21 80 21 Q69 21 68 44 Q67 50 68 62 L66 116 Q60 120 54 116 L52 72 Q60 56 66 40 Z", ch)}
       </>}
     </>;
   } else {
@@ -226,6 +231,7 @@ export default function UniformFigure({ items, kind, label }: { items: string[];
         {piece("M87 59 L80 128 L90 96 L95 79 Z", { ...jacket, c: mix(jacket.c, '#000000', 0.22) }, false)}
         <circle cx="80" cy="138" r="1.8" fill={mix(jacket.c, '#000000', 0.45)} />
       </>}
+      {o.estola && stole(o.estola)}
       {piece("M58 66 Q47 70 45 94 L41 178 L52 180 L60 104 Z", jacket ?? shirt)}
       {piece("M102 66 Q113 70 115 94 L119 178 L108 180 L100 104 Z", jacket ?? shirt)}
       {hands(184, 46, 114)}
