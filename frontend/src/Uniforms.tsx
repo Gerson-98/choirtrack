@@ -6,6 +6,7 @@ import {
 import api from './api';
 import { Toast } from './ui';
 import { WhatsAppIcon } from './share';
+import UniformFigure, { swatches } from './UniformFigure';
 
 interface Uniform { date: string; women: string[]; men: string[]; note: string | null }
 type Who = 'todos' | 'hermanas' | 'hermanos';
@@ -49,28 +50,6 @@ function relative(date: string, today: string) {
   return `Faltan ${n} días`;
 }
 
-// Muestras de color: se buscan nombres de colores dentro de cada prenda.
-const COLORS: [RegExp, string][] = [
-  [/azul rey/i, '#1f4fbf'], [/azul marino/i, '#1b2a4e'], [/azul centenario|centenario/i, '#2f4a6d'],
-  [/celeste/i, '#8cc8ec'], [/gris claro/i, '#cfd2d8'], [/gris oscuro/i, '#4a4f57'], [/gris/i, '#8d939b'],
-  [/verde cemento/i, '#8f9d8a'], [/verde/i, '#2e7d4f'], [/corinto/i, '#7b1e2d'], [/roj[oa]/i, '#c62828'],
-  [/rosa pastel/i, '#f6c9d4'], [/rosa/i, '#e889a8'], [/lila/i, '#b9a2d8'], [/morad[oa]/i, '#6a3d9a'],
-  [/pitaya/i, '#d81b78'], [/café/i, '#6b4226'], [/terracota/i, '#c0603a'], [/durazno/i, '#f6b58f'],
-  [/beige/i, '#e3d3b4'], [/dorad[oa]/i, '#c9a23a'], [/plata/i, '#c0c4cc'],
-  [/negr[oa]/i, '#141414'], [/blanc[oa]/i, '#ffffff'],
-];
-function swatches(piece: string) {
-  let rest = piece;
-  const found: { at: number; hex: string }[] = [];
-  for (const [re, hex] of COLORS) {
-    const m = rest.match(re);
-    if (m && m.index !== undefined) {
-      found.push({ at: m.index, hex });
-      rest = rest.slice(0, m.index) + ' '.repeat(m[0].length) + rest.slice(m.index + m[0].length);
-    }
-  }
-  return found.sort((a, b) => a.at - b.at).slice(0, 2).map(f => f.hex);
-}
 // Paleta del domingo: los colores distintos de todas las prendas visibles
 function palette(pieces: string[]) {
   return [...new Set(pieces.flatMap(swatches))];
@@ -102,7 +81,12 @@ function Look({ title, items, kind }: { title: string; items: string[]; kind: 'w
   return (
     <section className={`u-look u-look-${kind}`}>
       <h3>{title}</h3>
-      {items.length ? <ul>{items.map((p, i) => <Piece key={i} text={p} />)}</ul> : <p className="u-none">Sin indicar</p>}
+      {items.length
+        ? <div className="u-look-body">
+          <div className="u-stage"><UniformFigure items={items} kind={kind} label={`Dibujo del uniforme de ${title.toLowerCase()}: ${items.join(', ')}`} /></div>
+          <ul>{items.map((p, i) => <Piece key={i} text={p} />)}</ul>
+        </div>
+        : <p className="u-none">Sin indicar</p>}
     </section>
   );
 }

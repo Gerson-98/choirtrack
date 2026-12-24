@@ -523,6 +523,9 @@ button:disabled { cursor: not-allowed; }
 .u-look h3 { display: flex; align-items: center; gap: 10px; font-family: var(--u-serif); font-size: 1.25rem; font-weight: 700; color: var(--u-wine); margin-bottom: 12px; }
 .u-look-m h3 { color: var(--u-navy); }
 .u-look h3::after { content: ''; flex: 1; height: 1px; background: var(--u-line); }
+.u-look-body { display: grid; grid-template-columns: 112px 1fr; gap: 16px; align-items: center; }
+.u-stage { background: radial-gradient(ellipse at 50% 42%, #fff 0%, var(--u-ivory) 72%); border: 1px solid var(--u-line); border-radius: 14px; padding: 10px 6px 4px; }
+.u-fig { display: block; width: 100%; height: auto; }
 .u-look ul { list-style: none; display: flex; flex-direction: column; gap: 14px; }
 .u-piece { display: flex; align-items: center; gap: 14px; }
 .u-pt { display: flex; flex-direction: column; min-width: 0; }
