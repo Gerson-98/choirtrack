@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { memo, useId } from 'react';
 import type { ReactNode } from 'react';
 
 // ── Colores de las prendas ─────────────────────────────────
@@ -79,11 +79,19 @@ function readOutfit(items: string[]): Outfit {
 }
 
 // ── Dibujo ─────────────────────────────────────────────────
-const SKIN = '#e2b893';
+// Figura de cuerpo entero en SVG puro: solo trazos y degradados (sin filtros),
+// para que se dibuje al instante también en celulares sencillos.
+const SKIN = '#dcae86';
+const SKIN_D = '#b9845e';
 const HAIR = '#2a1d17';
-const SHOE = '#1d1d22';
+const SHOE = '#1b1b20';
 
-export default function UniformFigure({ items, kind, label }: { items: string[]; kind: 'w' | 'm'; label: string }) {
+// Mano: forma alargada con el pulgar hacia el cuerpo.
+const handD = (x: number, y: number, side: 1 | -1) =>
+  `M${x - 4} ${y - 5} Q${x - 5.5} ${y + 3} ${x - 3} ${y + 9} Q${x} ${y + 12} ${x + 3} ${y + 9} Q${x + 5.5} ${y + 3} ${x + 4} ${y - 5} Z ` +
+  `M${x + side * 3.5} ${y - 2} Q${x + side * 6.5} ${y + 2} ${x + side * 5} ${y + 6} Q${x + side * 3} ${y + 5} ${x + side * 2.5} ${y + 1} Z`;
+
+function UniformFigure({ items, kind, label }: { items: string[]; kind: 'w' | 'm'; label: string }) {
   const uid = 'uf' + useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const o = readOutfit(items);
   let n = 0;
@@ -95,15 +103,15 @@ export default function UniformFigure({ items, kind, label }: { items: string[];
     const id = `${uid}m${n++}`;
     defs.push(
       <linearGradient key={id} id={id} x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor={mix(f.c, '#000000', 0.25)} />
-        <stop offset="0.38" stopColor={mix(f.c, '#ffffff', 0.55)} />
-        <stop offset="0.6" stopColor={f.c} />
-        <stop offset="1" stopColor={mix(f.c, '#000000', 0.3)} />
+        <stop offset="0" stopColor={mix(f.c, '#000000', 0.28)} />
+        <stop offset="0.3" stopColor={mix(f.c, '#ffffff', 0.6)} />
+        <stop offset="0.48" stopColor={f.c} />
+        <stop offset="0.7" stopColor={mix(f.c, '#ffffff', 0.35)} />
+        <stop offset="1" stopColor={mix(f.c, '#000000', 0.34)} />
       </linearGradient>,
     );
     return `url(#${id})`;
   };
-  const vol = `url(#${uid}v)`;
   const tulId = (f: Fabric) => {
     if (!f.tul) return null;
     const id = `${uid}t${n++}`;
@@ -115,89 +123,150 @@ export default function UniformFigure({ items, kind, label }: { items: string[];
     );
     return `url(#${id})`;
   };
+  const vol = `url(#${uid}v)`;
+  const top = `url(#${uid}l)`;
 
-  // Una pieza con volumen: color + sombreado + contorno suave.
+  // Una pieza con volumen: color + luz lateral + luz desde arriba + contorno suave.
   const piece = (d: string, f: Fabric | string, shade = true) => {
     const fill = typeof f === 'string' ? f : paint(f);
     const tul = typeof f === 'string' ? null : tulId(f);
     return (
       <g>
-        <path d={d} fill={fill} stroke="rgba(20,22,35,.28)" strokeWidth="0.8" strokeLinejoin="round" />
+        <path d={d} fill={fill} stroke="rgba(20,22,35,.3)" strokeWidth="0.7" strokeLinejoin="round" />
         {tul && <path d={d} fill={tul} />}
-        {shade && <path d={d} fill={vol} />}
+        {shade && <><path d={d} fill={vol} /><path d={d} fill={top} /></>}
       </g>
     );
   };
+  // Pliegues de la tela: una línea de sombra y, al lado, un brillo.
+  const folds = (ds: string[], w = 1.3) => (
+    <g fill="none" strokeLinecap="round">
+      {ds.map((d, i) => <g key={i}>
+        <path d={d} stroke="rgba(10,12,25,.2)" strokeWidth={w} />
+        <path d={d} stroke="rgba(255,255,255,.16)" strokeWidth={w * 0.7} transform="translate(1.3 0)" />
+      </g>)}
+    </g>
+  );
+  const dark = (f: Fabric, t = 0.22): Fabric => ({ ...f, c: mix(f.c, '#000000', t) });
+  const btn = (x: number, y: number, c: string, r = 1.3) => (
+    <g><circle cx={x} cy={y} r={r} fill={c} /><circle cx={x - r * 0.3} cy={y - r * 0.3} r={r * 0.4} fill="rgba(255,255,255,.45)" /></g>
+  );
 
+  const hairBack = kind === 'w' && !o.chalina && (
+    <path d="M64 30 Q62 8 80 8 Q98 8 96 30 Q97 46 92 55 L68 55 Q63 46 64 30 Z" fill={HAIR} />
+  );
   const head = (
     <g>
-      <rect x="74" y="42" width="12" height="24" rx="4" fill={SKIN} />
-      <ellipse cx="80" cy="30" rx="14" ry="16" fill={SKIN} />
-      <ellipse cx="80" cy="30" rx="14" ry="16" fill={vol} />
+      {hairBack}
+      <path d="M74 38 L86 38 L87 60 Q80 64 73 60 Z" fill={SKIN} />
+      <path d="M74 38 L86 38 L86.5 49 Q80 53 73.5 49 Z" fill={SKIN_D} opacity="0.45" />
+      <ellipse cx="67" cy="30" rx="2.3" ry="3.8" fill={SKIN_D} />
+      <ellipse cx="93" cy="30" rx="2.3" ry="3.8" fill={SKIN_D} />
+      <path d="M67 27 Q67 12 80 12 Q93 12 93 27 Q93 38 86.5 43.5 Q80 47.5 73.5 43.5 Q67 38 67 27 Z" fill={SKIN} />
+      <path d="M67 27 Q67 12 80 12 Q93 12 93 27 Q93 38 86.5 43.5 Q80 47.5 73.5 43.5 Q67 38 67 27 Z" fill={vol} />
       {kind === 'w'
-        ? <>{!o.chalina && <circle cx="80" cy="11" r="8" fill={HAIR} />}<path d="M65.5 32 Q63 12 80 12.5 Q97 12 94.5 32 Q93 21 80 20 Q67 21 65.5 32Z" fill={HAIR} /></>
-        : <path d="M66 28 Q65 12 80 12.5 Q95 12 94 28 Q91 19.5 80 19.5 Q69 19.5 66 28Z" fill={HAIR} />}
+        ? <path d="M66.5 29 Q65.5 11 80 11 Q94.5 11 93.5 29 Q91 18.5 83 17.5 Q76 23 66.5 29 Z" fill={HAIR} />
+        : <path d="M66.5 26 Q66 10 80 10.5 Q94 10 93.5 26 Q92 18 88 16.5 Q80 19 71 17.5 Q67.5 20 66.5 26 Z M66.6 24 L68.4 24 L68.6 31 L67 30 Z M93.4 24 L91.6 24 L91.4 31 L93 30 Z" fill={HAIR} />}
+      <path d={kind === 'w' ? 'M71 15.5 Q78 12.5 87 14.5' : 'M72 13.5 Q79 11.8 87 13.2'} fill="none" stroke="rgba(255,255,255,.2)" strokeWidth="1.2" strokeLinecap="round" />
     </g>
   );
   const hands = (y: number, lx: number, rx: number) => (
-    <g fill={SKIN}><circle cx={lx} cy={y} r="5.5" /><circle cx={rx} cy={y} r="5.5" /></g>
+    <g>
+      <path d={handD(lx, y, 1)} fill={SKIN} />
+      <path d={handD(rx, y, -1)} fill={SKIN} />
+      <path d={handD(lx, y, 1)} fill={vol} />
+      <path d={handD(rx, y, -1)} fill={vol} />
+    </g>
   );
-  // Estola: sobre los hombros, con las dos puntas cayendo al frente.
+  // Estola: sobre los hombros, con las dos puntas cayendo al frente y un remate.
   const stole = (f: Fabric) => <>
-    {piece("M64 62 Q80 53 96 62 L97 68 Q80 60 63 68 Z", f)}
-    {piece("M63 64 L74 70 L76 208 L63 208 Z", f)}
-    {piece("M97 64 L86 70 L84 208 L97 208 Z", f)}
+    {piece('M63 62 Q80 52 97 62 L98 69 Q80 60 62 69 Z', f)}
+    {piece('M62 64 L74 70 L76 206 L62 206 Z', f)}
+    {piece('M98 64 L86 70 L84 206 L98 206 Z', f)}
+    {piece('M62 196 L76 196 L76 206 L62 206 Z', dark(f, 0.25), false)}
+    {piece('M84 196 L98 196 L98 206 L84 206 Z', dark(f, 0.25), false)}
+    {folds(['M68 80 L69 190', 'M92 80 L91 190'], 0.9)}
   </>;
-  const shoes = (
-    <g fill={SHOE}><ellipse cx="71" cy="333" rx="8.5" ry="4" /><ellipse cx="89" cy="333" rx="8.5" ry="4" /></g>
-  );
 
   let body: ReactNode;
   if (kind === 'w') {
+    const shoes = (
+      <g fill={SHOE}>
+        <path d="M63 329 Q62 336 71 336.5 Q78 336.5 77.5 331 Z" />
+        <path d="M97 329 Q98 336 89 336.5 Q82 336.5 82.5 331 Z" />
+        <ellipse cx="68" cy="332.5" rx="2.6" ry="1" fill="rgba(255,255,255,.25)" />
+        <ellipse cx="92" cy="332.5" rx="2.6" ry="1" fill="rgba(255,255,255,.25)" />
+      </g>
+    );
     let dress: ReactNode;
     if (o.toga) {
       const t = o.toga;
       dress = <>
         {shoes}
         {head}
-        {piece("M58 66 Q80 59 102 66 L110 140 L121 328 Q80 335 39 328 L50 140 Z", t)}
+        {piece('M60 64 Q80 57 100 64 L106 120 L118 326 Q99 332 80 329 Q61 332 42 326 L54 120 Z', t)}
         {t.c2 && <g fill={paint({ c: t.c2, metal: /c0c4cc|c9a23a/.test(t.c2) })}>
-          <rect x="70" y="66" width="6" height="264" /><rect x="84" y="66" width="6" height="264" />
+          <path d="M70 62 L76 61 L77 330 L69 330.5 Z" /><path d="M84 61 L90 62 L91 330.5 L83 330 Z" />
         </g>}
-        {piece("M60 68 Q45 74 43 100 L29 180 Q42 187 56 181 L63 110 Z", t)}
-        {piece("M100 68 Q115 74 117 100 L131 180 Q118 187 104 181 L97 110 Z", t)}
-        {hands(187, 42, 118)}
+        {piece('M73 60 Q80 63 87 60 L80 73 Z', dark(t, 0.3), false)}
+        {folds(['M64 132 Q60 232 52 323', 'M72 150 Q71 245 67 327', 'M88 150 Q89 245 93 327', 'M96 132 Q100 232 108 323'])}
+        {piece('M61 66 Q47 70 44 96 L30 184 Q43 191 58 184 L63 110 Z', t)}
+        {piece('M99 66 Q113 70 116 96 L130 184 Q117 191 102 184 L97 110 Z', t)}
+        {folds(['M52 96 L41 178', 'M58 118 L51 182', 'M108 96 L119 178', 'M102 118 L109 182'], 1)}
+        {hands(189, 44, 116)}
       </>;
     } else if (o.vestido) {
       const v = o.vestido;
       dress = <>
-        {o.capa && piece("M58 64 Q80 57 102 64 L123 212 Q80 222 37 212 Z", { ...v, c: mix(v.c, '#000000', 0.18) })}
+        {o.capa && <>
+          {piece('M58 62 Q80 55 102 62 L124 214 Q80 225 36 214 Z', dark(v, 0.18))}
+          {folds(['M60 90 L44 206', 'M100 90 L116 206'])}
+        </>}
         {shoes}
-        <g fill={SKIN}><path d="M51 86 L44 178 L52 180 L60 96 Z" /><path d="M109 86 L116 178 L108 180 L100 96 Z" /></g>
-        {hands(183, 48, 112)}
+        <g>
+          <path d="M53 76 Q48 120 45 176 L53 178 Q56 124 61 86 Z" fill={SKIN} />
+          <path d="M107 76 Q112 120 115 176 L107 178 Q104 124 99 86 Z" fill={SKIN} />
+          <path d="M53 76 Q48 120 45 176 L53 178 Q56 124 61 86 Z" fill={vol} />
+          <path d="M107 76 Q112 120 115 176 L107 178 Q104 124 99 86 Z" fill={vol} />
+        </g>
+        {hands(182, 49, 111)}
         {head}
-        {piece("M60 66 Q80 59 100 66 L102 92 Q98 116 98 140 L62 140 Q62 116 58 92 Z", v)}
-        {piece("M62 138 L98 138 L116 327 Q80 334 44 327 Z", v)}
-        {piece("M60 66 Q49 70 49 90 L60 94 Z", v)}
-        {piece("M100 66 Q111 70 111 90 L100 94 Z", v)}
+        {piece('M63 139 L97 139 L117 326 Q99 332 80 329 Q61 332 43 326 Z', v)}
+        {folds(['M70 152 Q66 240 56 324', 'M80 156 L80 328', 'M90 152 Q94 240 104 324'])}
+        {piece('M61 64 Q80 58 99 64 L101 92 Q98 116 97 140 L63 140 Q62 116 59 92 Z', v)}
+        <path d="M70.5 61.5 Q80 74 89.5 61.5 Q80 64.5 70.5 61.5 Z" fill={SKIN} />
+        {piece('M63 134 L97 134 L97 141 L63 141 Z', dark(v, 0.28), false)}
+        {piece('M61 64 Q50 68 49 88 L60 92 Z', v)}
+        {piece('M99 64 Q110 68 111 88 L100 92 Z', v)}
       </>;
     } else {
       const blusa = o.blusa ?? { c: '#ffffff', metal: false };
       const falda = o.falda ?? { c: '#2b2b33', metal: false };
-      const top = o.saco ?? blusa;
+      const sleeve = o.saco ?? blusa;
       dress = <>
         {shoes}
         {head}
-        {piece("M62 140 L98 140 L112 327 Q80 333 48 327 Z", falda)}
-        {piece("M60 66 Q80 59 100 66 L103 94 Q99 118 98 142 L62 142 Q61 118 57 94 Z", blusa)}
+        {piece('M63 140 L97 140 L113 326 Q97 331 80 329 Q63 331 47 326 Z', falda)}
+        {folds(['M70 152 Q67 240 59 324', 'M80 156 L80 328', 'M90 152 Q93 240 101 324'])}
+        {piece('M61 64 Q80 58 99 64 L102 94 Q99 118 98 143 L62 143 Q61 118 58 94 Z', blusa)}
+        {piece('M72 59 L80 68 L71 73 Z', blusa, false)}
+        {piece('M88 59 L80 68 L89 73 Z', blusa, false)}
+        {!o.saco && [82, 98, 114, 130].map(y => <g key={y}>{btn(80, y, mix(blusa.c, '#000000', 0.25), 1.1)}</g>)}
+        {piece('M62 138 L98 138 L98 144 L62 144 Z', dark(falda, 0.2), false)}
         {o.saco && <>
-          {piece("M57 66 L72 62 L80 114 L88 62 L103 66 L106 100 L104 168 L56 168 L54 100 Z", o.saco)}
-          {piece("M72 62 L80 114 L70 94 L66 76 Z", { ...o.saco, c: mix(o.saco.c, '#000000', 0.2) }, false)}
-          {piece("M88 62 L80 114 L90 94 L94 76 Z", { ...o.saco, c: mix(o.saco.c, '#000000', 0.2) }, false)}
+          {piece('M57 66 L72 61 L80 112 L88 61 L103 66 L106 100 L104 166 Q80 170 56 166 L54 100 Z', o.saco)}
+          {piece('M72 61 L80 112 L69 94 L64 77 L68 72 Z', dark(o.saco), false)}
+          {piece('M88 61 L80 112 L91 94 L96 77 L92 72 Z', dark(o.saco), false)}
+          {btn(80, 122, mix(o.saco.c, '#000000', 0.45), 1.6)}
+          {btn(80, 140, mix(o.saco.c, '#000000', 0.45), 1.6)}
+          {folds(['M59 150 L71 150', 'M89 150 L101 150', 'M66 122 Q70 135 68 160', 'M94 122 Q90 135 92 160'], 0.9)}
         </>}
-        {piece("M60 67 Q49 71 47 94 L41 177 L52 179 L60 104 Z", top)}
-        {piece("M100 67 Q111 71 113 94 L119 177 L108 179 L100 104 Z", top)}
-        {hands(183, 46, 114)}
+        {piece('M60 67 Q49 71 47 94 L42 176 L52 178 L59 104 Z', sleeve)}
+        {piece('M100 67 Q111 71 113 94 L118 176 L108 178 L101 104 Z', sleeve)}
+        {piece('M42 172 L52 174 L52 178 L42 176 Z', dark(sleeve, 0.2), false)}
+        {piece('M118 172 L108 174 L108 178 L118 176 Z', dark(sleeve, 0.2), false)}
+        {folds(['M52 104 L47 168', 'M108 104 L113 168'], 0.9)}
+        {hands(183, 47, 113)}
       </>;
     }
     const ch = o.chalina;
@@ -206,35 +275,57 @@ export default function UniformFigure({ items, kind, label }: { items: string[];
       {o.estola && stole(o.estola)}
       {ch && <>
         {/* Chalina sobre la cabeza: cubre el cabello y cae por los hombros */}
-        {piece("M66 40 Q62 7 80 7 Q98 7 94 40 Q100 56 108 72 L106 116 Q100 120 94 116 L92 62 Q93 50 92 44 Q91 21 80 21 Q69 21 68 44 Q67 50 68 62 L66 116 Q60 120 54 116 L52 72 Q60 56 66 40 Z", ch)}
+        {piece('M66 40 Q62 7 80 7 Q98 7 94 40 Q100 56 108 72 L106 116 Q100 120 94 116 L92 62 Q93 50 92 44 Q91 21 80 21 Q69 21 68 44 Q67 50 68 62 L66 116 Q60 120 54 116 L52 72 Q60 56 66 40 Z', ch)}
+        {folds(['M63 46 Q58 70 59 112', 'M97 46 Q102 70 101 112', 'M70 12 Q80 9 90 12'], 1)}
       </>}
     </>;
   } else {
     const pant = o.pantalon ?? { c: '#2b2b33', metal: false };
     const shirt = o.camisa ?? { c: '#ffffff', metal: false };
     const jacket = o.saco;
+    const sleeve = jacket ?? shirt;
     body = <>
-      {piece("M61 148 L80 148 L79 331 L66 331 Z", pant)}
-      {piece("M80 148 L99 148 L94 331 L81 331 Z", pant)}
-      {shoes}
+      {piece('M61 148 L80 148 L79 330 L65 330 Z', pant)}
+      {piece('M80 148 L99 148 L95 330 L81 330 Z', pant)}
+      {folds(['M70.5 160 L72 326', 'M89.5 160 L88 326', 'M66 318 Q72 322 78 318', 'M82 318 Q88 322 94 318'], 1)}
+      <g fill={SHOE}>
+        <path d="M64 327 L79 327 L80 334 Q80 337.5 75 337.5 L60 337.5 Q56 337.5 58 333 Z" />
+        <path d="M96 327 L81 327 L80 334 Q80 337.5 85 337.5 L100 337.5 Q104 337.5 102 333 Z" />
+        <path d="M60 333.5 Q66 331.5 72 333" fill="none" stroke="rgba(255,255,255,.3)" strokeWidth="1" />
+        <path d="M100 333.5 Q94 331.5 88 333" fill="none" stroke="rgba(255,255,255,.3)" strokeWidth="1" />
+      </g>
       {head}
-      {piece("M58 64 Q80 58 102 64 L104 96 L100 158 L60 158 L56 96 Z", shirt)}
-      {piece("M72 57 L80 66 L73 72 Z", { ...shirt, c: mix(shirt.c, '#ffffff', 0.1) }, false)}
-      {piece("M88 57 L80 66 L87 72 Z", { ...shirt, c: mix(shirt.c, '#ffffff', 0.1) }, false)}
+      {piece('M57 64 Q80 58 103 64 L105 96 L101 156 L59 156 L55 96 Z', shirt)}
+      {!jacket && !o.corbata && [80, 96, 112, 128, 144].map(y => <g key={y}>{btn(80, y, mix(shirt.c, '#000000', 0.25), 1)}</g>)}
+      {!jacket && <>
+        {piece('M59 146 L101 146 L101 152 L59 152 Z', dark(pant, 0.3), false)}
+        <rect x="76.5" y="146" width="7" height="6" rx="1" fill="none" stroke="#b9a46a" strokeWidth="1.2" />
+      </>}
+      {piece('M72 56 L80 65 L72 72 Z', { ...shirt, c: mix(shirt.c, '#ffffff', 0.1) }, false)}
+      {piece('M88 56 L80 65 L88 72 Z', { ...shirt, c: mix(shirt.c, '#ffffff', 0.1) }, false)}
       {o.corbata && <>
-        {piece("M77 64 L83 64 L82 71 L78 71 Z", o.corbata, false)}
-        {piece("M78 71 L82 71 L86.5 132 L80 141 L73.5 132 Z", o.corbata)}
+        {piece('M77 63.5 L83 63.5 L82 71 L78 71 Z', o.corbata, false)}
+        {piece('M78 71 L82 71 L86.5 132 L80 141 L73.5 132 Z', o.corbata)}
+        <path d="M79.5 74 L78 128" stroke="rgba(255,255,255,.22)" strokeWidth="1" />
       </>}
       {jacket && <>
-        {piece("M56 64 L73 59 L80 128 L87 59 L104 64 L106 100 L104 178 L56 178 L54 100 Z", jacket)}
-        {piece("M73 59 L80 128 L70 96 L65 79 Z", { ...jacket, c: mix(jacket.c, '#000000', 0.22) }, false)}
-        {piece("M87 59 L80 128 L90 96 L95 79 Z", { ...jacket, c: mix(jacket.c, '#000000', 0.22) }, false)}
-        <circle cx="80" cy="138" r="1.8" fill={mix(jacket.c, '#000000', 0.45)} />
+        {piece('M55 64 L73 58 L80 124 L87 58 L105 64 L107 100 L105 180 Q80 184 55 180 L53 100 Z', jacket)}
+        {piece('M73 58 L80 124 L69 96 L63 77 L68 72 Z', dark(jacket), false)}
+        {piece('M87 58 L80 124 L91 96 L97 77 L92 72 Z', dark(jacket), false)}
+        <path d="M70 96 L80 124 L90 96" fill="none" stroke="rgba(255,255,255,.14)" strokeWidth="0.8" />
+        {btn(80, 134, mix(jacket.c, '#000000', 0.45), 1.7)}
+        {btn(80, 154, mix(jacket.c, '#000000', 0.45), 1.7)}
+        {folds(['M88 92 L98 91', 'M58 160 L73 160', 'M87 160 L102 160', 'M66 130 Q70 150 67 176', 'M94 130 Q90 150 93 176'], 0.9)}
       </>}
       {o.estola && stole(o.estola)}
-      {piece("M58 66 Q47 70 45 94 L41 178 L52 180 L60 104 Z", jacket ?? shirt)}
-      {piece("M102 66 Q113 70 115 94 L119 178 L108 180 L100 104 Z", jacket ?? shirt)}
-      {hands(184, 46, 114)}
+      {piece('M58 66 Q47 70 45 94 L41 178 L52 180 L60 104 Z', sleeve)}
+      {piece('M102 66 Q113 70 115 94 L119 178 L108 180 L100 104 Z', sleeve)}
+      {jacket && <>
+        {piece('M41 176 L52 178 L52 182 L41 180 Z', shirt, false)}
+        {piece('M119 176 L108 178 L108 182 L119 180 Z', shirt, false)}
+      </>}
+      {folds(['M52 104 L47 170', 'M108 104 L113 170', 'M47 128 L53 132', 'M113 128 L107 132'], 0.9)}
+      {hands(187, 46.5, 113.5)}
     </>;
   }
 
@@ -242,15 +333,27 @@ export default function UniformFigure({ items, kind, label }: { items: string[];
     <svg className="u-fig" viewBox="0 0 160 345" role="img" aria-label={label}>
       <defs>
         <linearGradient id={`${uid}v`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#000" stopOpacity="0.22" />
-          <stop offset="0.32" stopColor="#fff" stopOpacity="0.16" />
+          <stop offset="0" stopColor="#000" stopOpacity="0.24" />
+          <stop offset="0.3" stopColor="#fff" stopOpacity="0.18" />
           <stop offset="0.55" stopColor="#fff" stopOpacity="0" />
-          <stop offset="1" stopColor="#000" stopOpacity="0.26" />
+          <stop offset="1" stopColor="#000" stopOpacity="0.3" />
         </linearGradient>
+        <linearGradient id={`${uid}l`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.1" />
+          <stop offset="0.5" stopColor="#fff" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" stopOpacity="0.14" />
+        </linearGradient>
+        <radialGradient id={`${uid}g`} cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#151a2d" stopOpacity="0.22" />
+          <stop offset="1" stopColor="#151a2d" stopOpacity="0" />
+        </radialGradient>
         {defs}
       </defs>
-      <ellipse cx="80" cy="336" rx="44" ry="6" fill="rgba(21,26,45,.12)" />
+      <ellipse cx="80" cy="336" rx="50" ry="7" fill={`url(#${uid}g)`} />
       {body}
     </svg>
   );
 }
+
+// Solo se vuelve a dibujar si cambia el uniforme.
+export default memo(UniformFigure, (a, b) => a.kind === b.kind && a.label === b.label && a.items.join('|') === b.items.join('|'));
